@@ -13,7 +13,6 @@
         <h1 class="font-bold text-lg text-slate-900">Avenia Motors</h1>
         <p id="subtitulo" class="text-xs text-slate-500">Control de Citas y Recepción</p>
       </div>
-      <!-- Solo visible en Recepción (o enlace general sin ?vista=) -->
       <div id="menu-tabs" class="flex gap-2">
         <button type="button" onclick="ver('asesores')" id="btn-tab-asesores" class="bg-orange-600 text-white px-3 py-2 rounded-lg text-xs font-bold">Nueva Cita</button>
         <button type="button" onclick="ver('recepcion')" id="btn-tab-recepcion" class="bg-slate-800 text-white px-3 py-2 rounded-lg text-xs font-bold">Recepción</button>
@@ -26,12 +25,7 @@
         <div>
           <label class="block text-[11px] font-bold text-slate-500 mb-1">Asesor</label>
           <select id="asesor" required onchange="autocompletarLider()" class="w-full border rounded-lg p-2.5 bg-white">
-            <option value="">Selecciona asesor...</option>
-            <option value="Juan Alberto Jasso Chavez">Juan Alberto Jasso Chavez</option>
-            <option value="Jose Jose">Jose Jose</option>
-            <option value="Carlos Mendoza">Carlos Mendoza</option>
-            <option value="Laura Ramírez">Laura Ramírez</option>
-            <option value="Otro">Otro (escribir abajo)</option>
+            <option value="">Cargando asesores...</option>
           </select>
         </div>
         <div>
@@ -65,42 +59,18 @@
 
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby4vk9mO_3wuaaKGehi8is67_k5TI6wj6QgylXR32C-kl0lJPwLOKmppXCMcO2H_5OC/exec";
-
-    // Catálogo portable de Asesor -> Líder (edítalo aquí al migrar)
-    const LIDERES_POR_ASESOR = {
-      "Juan Alberto Jasso Chavez": "Dirección Comercial Avenia",
-      "Jose Jose": "Coordinación de Ventas 1",
-      "Carlos Mendoza": "Coordinación de Ventas 1",
-      "Laura Ramírez": "Coordinación de Ventas 2"
-    };
+    let mapaLideres = {};
 
     document.getElementById("fecha").value = new Date().toISOString().split("T")[0];
-
-    function autocompletarLider() {
-      const sel = document.getElementById("asesor").value;
-      const manual = document.getElementById("asesor-manual");
-      const liderInput = document.getElementById("lider");
-
-      manual.classList.toggle("hidden", sel !== "Otro");
-      manual.required = (sel === "Otro");
-
-      if (LIDERES_POR_ASESOR[sel]) {
-        liderInput.value = LIDERES_POR_ASESOR[sel];
-      } else if (sel !== "Otro") {
-        liderInput.value = "";
-      }
-    }
 
     const params = new URLSearchParams(window.location.search);
     const vista = (params.get("vista") || "").toLowerCase();
 
     if (vista === "asesores") {
-      // Asesores: sin acceso a Recepción
       document.getElementById("menu-tabs").classList.add("hidden");
       document.getElementById("subtitulo").textContent = "Módulo de Asesores (Nueva Cita)";
       ver("asesores");
     } else if (vista === "recepcion") {
-      // Recepción: puede hacer check-in y también registrar Nueva Cita
       document.getElementById("menu-tabs").classList.remove("hidden");
       document.getElementById("subtitulo").textContent = "Módulo de Recepción";
       ver("recepcion");
@@ -119,6 +89,45 @@
       document.getElementById("btn-tab-recepcion").className = !esAsesores
         ? "bg-slate-800 text-white px-3 py-2 rounded-lg text-xs font-bold"
         : "bg-slate-200 text-slate-700 px-3 py-2 rounded-lg text-xs font-bold";
+    }
+
+    async function cargarCatalogo() {
+      const select = document.getElementById("asesor");
+      try {
+        const res = await fetch(SCRIPT_URL + "?accion=catalogo");
+        const data = await res.json();
+        const lista = (data && data.status === "ok" && Array.isArray(data.catalogo)) ? data.catalogo : [];
+
+        mapaLideres = {};
+        let opciones = '<option value="">Selecciona asesor...</option>';
+        for (const item of lista) {
+          mapaLideres[item.asesor] = item.lider || "";
+          opciones += `<option value="${escapeHtml(item.asesor)}">${escapeHtml(item.asesor)}</option>`;
+        }
+        opciones += '<option value="Otro">Otro (escribir abajo)</option>';
+        select.innerHTML = opciones;
+      } catch (e) {
+        select.innerHTML = '<option value="">Selecciona asesor...</option><option value="Otro">Otro (escribir abajo)</option>';
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function autocompletarLider() {
+      const sel = document.getElementById("asesor").value;
+      const manual = document.getElementById("asesor-manual");
+      const liderInput = document.getElementById("lider");
+
+      manual.classList.toggle("hidden", sel !== "Otro");
+      manual.required = (sel === "Otro");
+
+      if (sel in mapaLideres) {
+        liderInput.value = mapaLideres[sel];
+      } else if (sel !== "Otro") {
+        liderInput.value = "";
+      }
     }
 
     async function enviar(payload) {
@@ -204,6 +213,8 @@
         btn.textContent = "Confirmar Llegada";
       }
     }
+
+    cargarCatalogo();
   </script>
 </body>
 </html>
