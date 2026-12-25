@@ -120,7 +120,8 @@
     </main>
 
     <script>
-        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby4vk9mO_3wuaaKGehi8is67_k5Tl6wj6QgyIXR32C-kl0IJPwLOKmppXCMcO2H_50C/exec";
+        // Pega aquí la URL /exec exacta copiada desde Apps Script > Administrar las implementaciones > SEMINUEVOS
+        const SCRIPT_URL = "PEGA_AQUI_TU_URL_EXACTA_DE_APPS_SCRIPT";
 
         document.getElementById('fechaCita').value = new Date().toISOString().split('T')[0];
 
@@ -133,6 +134,20 @@
 
             document.getElementById('vista-' + vista).classList.remove('hidden');
             document.getElementById('btn-tab-' + vista).className = "bg-orange-500 text-white px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer";
+        }
+
+        async function enviarA AppsScript(payload) {
+            const res = await fetch(SCRIPT_URL, {
+                method: "POST",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify(payload)
+            });
+            const rawText = await res.text();
+            try {
+                return JSON.parse(rawText);
+            } catch (parseErr) {
+                throw new Error("Respuesta no válida de Apps Script (revisa permisos y versión).");
+            }
         }
 
         async function registrarCita() {
@@ -153,11 +168,7 @@
             };
 
             try {
-                const res = await fetch(SCRIPT_URL, {
-                    method: "POST",
-                    body: JSON.stringify(payload)
-                });
-                const data = await res.json();
+                const data = await enviarAAppsScript(payload);
 
                 if (data.status === "ok") {
                     document.getElementById('folio-texto').innerText = data.folio;
@@ -178,10 +189,11 @@
                     document.getElementById('form-cita').reset();
                     document.getElementById('fechaCita').value = new Date().toISOString().split('T')[0];
                 } else {
-                    alert("Error: " + data.mensaje);
+                    alert("Error: " + (data.mensaje || "No se pudo registrar la cita."));
                 }
             } catch (e) {
-                alert("Error de conexión con la base de datos. Verifica que el script esté implementado como 'Cualquier persona'.");
+                console.error(e);
+                alert("Error de conexión con la base de datos: " + e.message);
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = `<i class="fas fa-ticket-alt mr-2"></i> Generar Folio y Registrar Cita`;
@@ -196,14 +208,10 @@
             resDiv.classList.add('hidden');
 
             try {
-                const res = await fetch(SCRIPT_URL, {
-                    method: "POST",
-                    body: JSON.stringify({
-                        accion: "checkin",
-                        folio: document.getElementById('folio-buscar').value.trim()
-                    })
+                const data = await enviarAAppsScript({
+                    accion: "checkin",
+                    folio: document.getElementById('folio-buscar').value.trim()
                 });
-                const data = await res.json();
 
                 resDiv.classList.remove('hidden');
                 if (data.status === "ok") {
@@ -219,10 +227,11 @@
                     document.getElementById('folio-buscar').value = "";
                 } else {
                     resDiv.className = "mt-6 p-5 rounded-2xl border bg-red-50 border-red-300 text-red-900";
-                    resDiv.innerHTML = `<i class="fas fa-exclamation-triangle mr-1"></i> ${data.mensaje}`;
+                    resDiv.innerHTML = `<i class="fas fa-exclamation-triangle mr-1"></i> ${data.mensaje || "Folio no encontrado"}`;
                 }
             } catch (e) {
-                alert("Error de conexión al verificar el folio.");
+                console.error(e);
+                alert("Error de conexión al verificar el folio: " + e.message);
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = `<i class="fas fa-user-check mr-2"></i> Confirmar Llegada a Oficina`;
@@ -231,77 +240,3 @@
     </script>
 </body>
 </html>
-```
-
-### 2. Código para tu Google Apps Script (`Código.gs`)
-
-```javascript
-function doPost(e) {
-  var lock = LockService.getScriptLock();
-  lock.tryLock(10000);
-
-  try {
-    var ss = SpreadsheetApp.getActiveSpreadsheet();
-    var sheet = ss.getSheets()[0];
-    var data = JSON.parse(e.postData.contents);
-
-    if (data.accion === "nueva_cita") {
-      var lastRow = sheet.getLastRow();
-      var numero = String(lastRow).padStart(4, '0');
-      var folio = "SEM-" + new Date().getFullYear() + "-" + numero;
-      var fechaReg = new Date().toLocaleString("es-MX");
-
-      sheet.appendRow([
-        folio,
-        fechaReg,
-        data.asesor,
-        data.cliente,
-        data.telefono,
-        data.fechaCita + " " + data.horaCita,
-        data.auto,
-        "Programada",
-        ""
-      ]);
-
-      return ContentService.createTextOutput(JSON.stringify({
-        status: "ok",
-        folio: folio,
-        mensaje: "Cita registrada correctamente"
-      })).setMimeType(ContentService.MimeType.JSON);
-    }
-
-    if (data.accion === "checkin") {
-      var rows = sheet.getDataRange().getValues();
-      var folioBuscar = String(data.folio).trim().toUpperCase();
-
-      for (var i = 1; i < rows.length; i++) {
-        if (String(rows[i][0]).trim().toUpperCase() === folioBuscar) {
-          var horaLlegada = new Date().toLocaleString("es-MX");
-          sheet.getRange(i + 1, 8).setValue("Presentado en Oficina");
-          sheet.getRange(i + 1, 9).setValue(horaLlegada);
-
-          return ContentService.createTextOutput(JSON.stringify({
-            status: "ok",
-            folio: rows[i][0],
-            asesor: rows[i][2],
-            cliente: rows[i][3],
-            auto: rows[i][6],
-            horaLlegada: horaLlegada
-          })).setMimeType(ContentService.MimeType.JSON);
-        }
-      }
-      return ContentService.createTextOutput(JSON.stringify({
-        status: "error",
-        mensaje: "Folio no encontrado"
-      })).setMimeType(ContentService.MimeType.JSON);
-    }
-
-  } catch (err) {
-    return ContentService.createTextOutput(JSON.stringify({
-      status: "error",
-      mensaje: err.toString()
-    })).setMimeType(ContentService.MimeType.JSON);
-  } finally {
-    lock.releaseLock();
-  }
-}
