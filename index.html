@@ -3,26 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Control de Citas | Seminuevos</title>
+  <title>Control de Citas | Avenia Motors</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-100 text-slate-800 p-4">
   <div class="max-w-xl mx-auto bg-white rounded-2xl shadow p-6">
     <div class="flex justify-between items-center mb-5">
       <div>
-        <h1 class="font-bold text-lg">Control de Citas</h1>
-        <p class="text-xs text-slate-500">Seminuevos a Crédito</p>
+        <h1 class="font-bold text-lg text-slate-900">Avenia Motors</h1>
+        <p id="subtitulo" class="text-xs text-slate-500">Control de Citas y Recepción</p>
       </div>
-      <div class="flex gap-2">
-        <button type="button" onclick="ver('cita')" class="bg-orange-600 text-white px-3 py-2 rounded-lg text-xs font-bold">Nueva Cita</button>
-        <button type="button" onclick="ver('rec')" class="bg-slate-800 text-white px-3 py-2 rounded-lg text-xs font-bold">Recepción</button>
+      <!-- Estos botones solo se muestran si entran al link general sin ?vista= -->
+      <div id="menu-tabs" class="flex gap-2">
+        <button type="button" onclick="ver('asesores')" id="btn-tab-asesores" class="bg-orange-600 text-white px-3 py-2 rounded-lg text-xs font-bold">Nueva Cita</button>
+        <button type="button" onclick="ver('recepcion')" id="btn-tab-recepcion" class="bg-slate-800 text-white px-3 py-2 rounded-lg text-xs font-bold">Recepción</button>
       </div>
     </div>
 
+    <!-- MÓDULO ASESORES -->
     <form id="f-cita" onsubmit="event.preventDefault(); guardarCita();" class="space-y-3">
-      <input id="asesor" required placeholder="Asesor" class="w-full border rounded-lg p-2.5">
+      <input id="asesor" required placeholder="Nombre del Asesor" class="w-full border rounded-lg p-2.5">
       <div class="grid grid-cols-2 gap-3">
-        <input id="cliente" required placeholder="Cliente" class="border rounded-lg p-2.5">
+        <input id="cliente" required placeholder="Nombre del Cliente" class="border rounded-lg p-2.5">
         <input id="telefono" required placeholder="Teléfono (10 dígitos)" class="border rounded-lg p-2.5">
       </div>
       <div class="grid grid-cols-2 gap-3">
@@ -30,14 +32,15 @@
         <input id="hora" type="time" required class="border rounded-lg p-2.5">
       </div>
       <input id="auto" required placeholder="Auto de interés (ej. Versa)" class="w-full border rounded-lg p-2.5">
-      <button id="btn-guardar" type="submit" class="w-full bg-orange-600 text-white font-bold py-3 rounded-xl">Generar Folio</button>
-      <div id="msg-cita" class="hidden p-3 rounded-xl bg-slate-900 text-white text-sm"></div>
+      <button id="btn-guardar" type="submit" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-bold py-3 rounded-xl">Generar Folio</button>
+      <div id="msg-cita" class="hidden p-4 rounded-xl bg-slate-900 text-white text-sm text-center"></div>
     </form>
 
+    <!-- MÓDULO RECEPCIÓN -->
     <form id="f-rec" onsubmit="event.preventDefault(); checkin();" class="hidden space-y-3">
-      <input id="folio-in" required placeholder="Folio (ej. SEM-2026-0001)" class="w-full border rounded-lg p-2.5 uppercase">
-      <button id="btn-rec" type="submit" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl">Confirmar Llegada</button>
-      <div id="msg-rec" class="hidden p-3 rounded-xl text-sm"></div>
+      <input id="folio-in" required placeholder="Folio (ej. S-2026-0001)" class="w-full border rounded-lg p-2.5 uppercase font-bold tracking-wider text-center text-lg">
+      <button id="btn-rec" type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl">Confirmar Llegada</button>
+      <div id="msg-rec" class="hidden p-4 rounded-xl text-sm"></div>
     </form>
   </div>
 
@@ -45,9 +48,33 @@
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby4vk9mO_3wuaaKGehi8is67_k5TI6wj6QgylXR32C-kl0lJPwLOKmppXCMcO2H_5OC/exec";
     document.getElementById("fecha").value = new Date().toISOString().split("T")[0];
 
+    // Detectar qué link abrieron (?vista=asesores o ?vista=recepcion)
+    const params = new URLSearchParams(window.location.search);
+    const vista = (params.get("vista") || "").toLowerCase();
+
+    if (vista === "recepcion") {
+      document.getElementById("menu-tabs").classList.add("hidden");
+      document.getElementById("subtitulo").textContent = "Módulo de Recepción (Check-in)";
+      ver("recepcion");
+    } else if (vista === "asesores") {
+      document.getElementById("menu-tabs").classList.add("hidden");
+      document.getElementById("subtitulo").textContent = "Módulo de Asesores (Nueva Cita)";
+      ver("asesores");
+    } else {
+      ver("asesores");
+    }
+
     function ver(tab) {
-      document.getElementById("f-cita").classList.toggle("hidden", tab !== "cita");
-      document.getElementById("f-rec").classList.toggle("hidden", tab !== "rec");
+      const esAsesores = (tab === "asesores");
+      document.getElementById("f-cita").classList.toggle("hidden", !esAsesores);
+      document.getElementById("f-rec").classList.toggle("hidden", esAsesores);
+
+      document.getElementById("btn-tab-asesores").className = esAsesores
+        ? "bg-orange-600 text-white px-3 py-2 rounded-lg text-xs font-bold"
+        : "bg-slate-200 text-slate-700 px-3 py-2 rounded-lg text-xs font-bold";
+      document.getElementById("btn-tab-recepcion").className = !esAsesores
+        ? "bg-slate-800 text-white px-3 py-2 rounded-lg text-xs font-bold"
+        : "bg-slate-200 text-slate-700 px-3 py-2 rounded-lg text-xs font-bold";
     }
 
     async function enviar(payload) {
@@ -65,6 +92,7 @@
       const box = document.getElementById("msg-cita");
       btn.disabled = true;
       btn.textContent = "Guardando...";
+      box.classList.add("hidden");
       try {
         const data = await enviar({
           accion: "nueva_cita",
@@ -77,7 +105,7 @@
         });
         box.classList.remove("hidden");
         if (data.status === "ok") {
-          box.innerHTML = "Folio creado: <b>" + data.folio + "</b>";
+          box.innerHTML = "Folio creado: <div class='text-2xl font-black text-orange-400 mt-1'>" + data.folio + "</div>";
           document.getElementById("f-cita").reset();
           document.getElementById("fecha").value = new Date().toISOString().split("T")[0];
         } else {
@@ -96,6 +124,7 @@
       const box = document.getElementById("msg-rec");
       btn.disabled = true;
       btn.textContent = "Buscando...";
+      box.classList.add("hidden");
       try {
         const data = await enviar({
           accion: "checkin",
@@ -103,11 +132,11 @@
         });
         box.classList.remove("hidden");
         if (data.status === "ok") {
-          box.className = "p-3 rounded-xl text-sm bg-green-100 text-green-900";
-          box.innerHTML = "Confirmado: <b>" + data.cliente + "</b> con " + data.asesor + " (" + data.horaLlegada + ")";
+          box.className = "p-4 rounded-xl text-sm bg-green-100 text-green-900 border border-green-300";
+          box.innerHTML = "<b>Visita Confirmada</b><br>Cliente: " + data.cliente + "<br>Asesor: <b>" + data.asesor + "</b><br>Auto: " + data.auto + "<br>Hora llegada: " + data.horaLlegada;
           document.getElementById("folio-in").value = "";
         } else {
-          box.className = "p-3 rounded-xl text-sm bg-red-100 text-red-900";
+          box.className = "p-4 rounded-xl text-sm bg-red-100 text-red-900 border border-red-300";
           box.innerHTML = data.mensaje || "Folio no encontrado";
         }
       } catch (e) {
