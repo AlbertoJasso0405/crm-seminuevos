@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM Citas y Recepción | Seminuevos a Crédito</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { font-family: 'Outfit', sans-serif; background-color: #f1f5f9; }
+    </style>
+</head>
+<body class="text-slate-800 pb-16">
+
+    <!-- HEADER -->
+    <header class="bg-slate-900 text-white py-4 px-4 shadow-lg sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-orange-500 rounded-xl flex items-center justify-center text-white text-xl">
+                    <i class="fas fa-car"></i>
+                </div>
+                <div>
+                    <h1 class="font-black text-base uppercase tracking-wider leading-none">Control de Citas</h1>
+                    <span class="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Seminuevos a Crédito</span>
+                </div>
+            </div>
+            <div class="flex gap-2">
+                <button type="button" onclick="cambiarVista('registro')" id="btn-tab-registro" class="bg-orange-500 text-white px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer">
+                    <i class="fas fa-plus mr-1"></i> Nueva Cita
+                </button>
+                <button type="button" onclick="cambiarVista('recepcion')" id="btn-tab-recepcion" class="bg-slate-800 text-slate-300 hover:bg-slate-700 px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer">
+                    <i class="fas fa-check-circle mr-1"></i> Recepción
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-2xl mx-auto px-4 mt-8">
+
+        <!-- VISTA 1: REGISTRAR NUEVA CITA (ASESORES) -->
+        <section id="vista-registro" class="bg-white rounded-3xl p-6 md:p-8 shadow-xl border border-slate-200">
+            <div class="mb-6">
+                <span class="bg-blue-100 text-blue-900 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest">Módulo de Asesores</span>
+                <h2 class="text-2xl font-black text-slate-900 mt-2">Generar Cita y Folio</h2>
+                <p class="text-xs text-slate-500 mt-1">Registra a tu prospecto para asegurar tu asignación en piso cuando se presente.</p>
+            </div>
+
+            <form id="form-cita" onsubmit="event.preventDefault(); registrarCita();" class="space-y-4">
+                <div>
+                    <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 ml-1">Nombre del Asesor</label>
+                    <input type="text" id="asesor" required placeholder="Ej. Carlos Mendoza" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 font-bold text-slate-700 focus:ring-2 focus:ring-orange-500 outline-none">
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 ml-1">Nombre del Cliente</label>
+                        <input type="text" id="cliente" required placeholder="Ej. Roberto Sánchez" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 font-bold text-slate-700 focus:ring-2 focus:ring-orange-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 ml-1">Teléfono / WhatsApp</label>
+                        <input type="tel" id="telefono" required placeholder="10 dígitos" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 font-bold text-slate-700 focus:ring-2 focus:ring-orange-500 outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 ml-1">Fecha de Visita</label>
+                        <input type="date" id="fechaCita" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 font-bold text-slate-700 focus:ring-2 focus:ring-orange-500 outline-none text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 ml-1">Hora de Visita</label>
+                        <input type="time" id="horaCita" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 font-bold text-slate-700 focus:ring-2 focus:ring-orange-500 outline-none text-sm">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 ml-1">Tipo / Modelo de Auto de Interés</label>
+                    <input type="text" id="auto" required placeholder="Ej. SUV Familiar, Versa 2022, Pick-up..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 font-bold text-slate-700 focus:ring-2 focus:ring-orange-500 outline-none">
+                </div>
+
+                <button type="submit" id="btn-guardar" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-black py-4 rounded-2xl uppercase text-xs tracking-widest shadow-lg shadow-orange-500/25 transition-all mt-2 cursor-pointer">
+                    <i class="fas fa-ticket-alt mr-2"></i> Generar Folio y Registrar Cita
+                </button>
+            </form>
+
+            <!-- TARJETA DE RESULTADO CON FOLIO -->
+            <div id="resultado-folio" class="hidden mt-6 bg-slate-900 text-white p-6 rounded-2xl border border-slate-700 text-center">
+                <span class="text-green-400 text-xs font-black uppercase tracking-widest"><i class="fas fa-check-circle mr-1"></i> ¡Cita Registrada con Éxito!</span>
+                <p class="text-[11px] text-slate-400 mt-2">Folio asignado al cliente:</p>
+                <div id="folio-texto" class="text-3xl font-black text-orange-400 tracking-wider my-2">SEM-2026-0001</div>
+                <p id="resumen-cita" class="text-xs text-slate-300 mb-4"></p>
+                <a id="btn-whatsapp-pase" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 bg-green-500 hover:bg-green-600 text-white font-black px-6 py-3 rounded-xl text-xs uppercase tracking-widest transition-all w-full">
+                    <i class="fab fa-whatsapp text-lg"></i> Enviar Pase de Cita al Cliente
+                </a>
+            </div>
+        </section>
+
+        <!-- VISTA 2: RECEPCIÓN / CHECK-IN -->
+        <section id="vista-recepcion" class="hidden bg-white rounded-3xl p-6 md:p-8 shadow-xl border border-slate-200">
+            <div class="mb-6">
+                <span class="bg-orange-100 text-orange-600 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest">Módulo de Recepción</span>
+                <h2 class="text-2xl font-black text-slate-900 mt-2">Registrar Llegada (Check-in)</h2>
+                <p class="text-xs text-slate-500 mt-1">Ingresa el folio del cliente para confirmar su asistencia y ver qué asesor lo atiende.</p>
+            </div>
+
+            <form onsubmit="event.preventDefault(); hacerCheckin();" class="space-y-4">
+                <div>
+                    <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 ml-1">Número de Folio</label>
+                    <input type="text" id="folio-buscar" required placeholder="Ej. SEM-2026-0001" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 font-black text-slate-800 uppercase focus:ring-2 focus:ring-blue-900 outline-none text-lg tracking-wider">
+                </div>
+                <button type="submit" id="btn-checkin" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-black py-4 rounded-2xl uppercase text-xs tracking-widest shadow-lg transition-all cursor-pointer">
+                    <i class="fas fa-user-check mr-2"></i> Confirmar Llegada a Oficina
+                </button>
+            </form>
+
+            <div id="resultado-checkin" class="hidden mt-6 p-5 rounded-2xl border"></div>
+        </section>
+
+    </main>
+
+    <script>
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby4vk9mO_3wuaaKGehi8is67_k5Tl6wj6QgyIXR32C-kl0IJPwLOKmppXCMcO2H_50C/exec";
+
+        document.getElementById('fechaCita').value = new Date().toISOString().split('T')[0];
+
+        function cambiarVista(vista) {
+            document.getElementById('vista-registro').classList.add('hidden');
+            document.getElementById('vista-recepcion').classList.add('hidden');
+
+            document.getElementById('btn-tab-registro').className = "bg-slate-800 text-slate-300 hover:bg-slate-700 px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer";
+            document.getElementById('btn-tab-recepcion').className = "bg-slate-800 text-slate-300 hover:bg-slate-700 px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer";
+
+            document.getElementById('vista-' + vista).classList.remove('hidden');
+            document.getElementById('btn-tab-' + vista).className = "bg-orange-500 text-white px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer";
+        }
+
+        async function registrarCita() {
+            const btn = document.getElementById('btn-guardar');
+            const resultadoDiv = document.getElementById('resultado-folio');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fas fa-spinner fa-spin mr-2"></i> Guardando...`;
+            resultadoDiv.classList.add('hidden');
+
+            const payload = {
+                accion: "nueva_cita",
+                asesor: document.getElementById('asesor').value.trim(),
+                cliente: document.getElementById('cliente').value.trim(),
+                telefono: document.getElementById('telefono').value.trim(),
+                fechaCita: document.getElementById('fechaCita').value,
+                horaCita: document.getElementById('horaCita').value,
+                auto: document.getElementById('auto').value.trim()
+            };
+
+            try {
+                const res = await fetch(SCRIPT_URL, {
+                    method: "POST",
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+
+                if (data.status === "ok") {
+                    document.getElementById('folio-texto').innerText = data.folio;
+                    document.getElementById('resumen-cita').innerText = `Asesor: ${payload.asesor} | Cliente: ${payload.cliente} | ${payload.fechaCita} ${payload.horaCita}`;
+
+                    const msgWA = `¡Hola ${payload.cliente}! Tu cita en nuestra oficina está confirmada.\n\n` +
+                                  `🎫 *Folio de Visita:* ${data.folio}\n` +
+                                  `👤 *Tu Asesor:* ${payload.asesor}\n` +
+                                  `📅 *Fecha y Hora:* ${payload.fechaCita} a las ${payload.horaCita} hrs.\n` +
+                                  `🚗 *Auto de interés:* ${payload.auto}\n\n` +
+                                  `Por favor muestra este folio en recepción al llegar.`;
+
+                    const telClean = payload.telefono.replace(/\D/g, '');
+                    const waNumero = telClean.startsWith("52") ? telClean : `52${telClean}`;
+                    document.getElementById('btn-whatsapp-pase').href = `https://wa.me/${waNumero}?text=${encodeURIComponent(msgWA)}`;
+
+                    resultadoDiv.classList.remove('hidden');
+                    document.getElementById('form-cita').reset();
+                    document.getElementById('fechaCita').value = new Date().toISOString().split('T')[0];
+                } else {
+                    alert("Error: " + data.mensaje);
+                }
+            } catch (e) {
+                alert("Error de conexión con la base de datos. Verifica que el script esté implementado como 'Cualquier persona'.");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fas fa-ticket-alt mr-2"></i> Generar Folio y Registrar Cita`;
+            }
+        }
+
+        async function hacerCheckin() {
+            const btn = document.getElementById('btn-checkin');
+            const resDiv = document.getElementById('resultado-checkin');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fas fa-spinner fa-spin mr-2"></i> Buscando folio...`;
+            resDiv.classList.add('hidden');
+
+            try {
+                const res = await fetch(SCRIPT_URL, {
+                    method: "POST",
+                    body: JSON.stringify({
+                        accion: "checkin",
+                        folio: document.getElementById('folio-buscar').value.trim()
+                    })
+                });
+                const data = await res.json();
+
+                resDiv.classList.remove('hidden');
+                if (data.status === "ok") {
+                    resDiv.className = "mt-6 p-5 rounded-2xl border bg-green-50 border-green-300 text-green-900";
+                    resDiv.innerHTML = `
+                        <div class="font-black text-lg mb-1"><i class="fas fa-check-circle text-green-600 mr-1"></i> Visita Confirmada</div>
+                        <p class="text-sm"><strong>Folio:</strong> ${data.folio}</p>
+                        <p class="text-sm"><strong>Cliente:</strong> ${data.cliente}</p>
+                        <p class="text-sm"><strong>Asesor Asignado:</strong> <span class="font-black text-blue-900">${data.asesor}</span></p>
+                        <p class="text-sm"><strong>Auto de interés:</strong> ${data.auto}</p>
+                        <p class="text-xs text-green-700 mt-2">Hora de llegada: ${data.horaLlegada}</p>
+                    `;
+                    document.getElementById('folio-buscar').value = "";
+                } else {
+                    resDiv.className = "mt-6 p-5 rounded-2xl border bg-red-50 border-red-300 text-red-900";
+                    resDiv.innerHTML = `<i class="fas fa-exclamation-triangle mr-1"></i> ${data.mensaje}`;
+                }
+            } catch (e) {
+                alert("Error de conexión al verificar el folio.");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fas fa-user-check mr-2"></i> Confirmar Llegada a Oficina`;
+            }
+        }
+    </script>
+</body>
+</html>
+```
+
+### 2. Código para tu Google Apps Script (`Código.gs`)
+
+```javascript
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  lock.tryLock(10000);
+
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheets()[0];
+    var data = JSON.parse(e.postData.contents);
+
+    if (data.accion === "nueva_cita") {
+      var lastRow = sheet.getLastRow();
+      var numero = String(lastRow).padStart(4, '0');
+      var folio = "SEM-" + new Date().getFullYear() + "-" + numero;
+      var fechaReg = new Date().toLocaleString("es-MX");
+
+      sheet.appendRow([
+        folio,
+        fechaReg,
+        data.asesor,
+        data.cliente,
+        data.telefono,
+        data.fechaCita + " " + data.horaCita,
+        data.auto,
+        "Programada",
+        ""
+      ]);
+
+      return ContentService.createTextOutput(JSON.stringify({
+        status: "ok",
+        folio: folio,
+        mensaje: "Cita registrada correctamente"
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    if (data.accion === "checkin") {
+      var rows = sheet.getDataRange().getValues();
+      var folioBuscar = String(data.folio).trim().toUpperCase();
+
+      for (var i = 1; i < rows.length; i++) {
+        if (String(rows[i][0]).trim().toUpperCase() === folioBuscar) {
+          var horaLlegada = new Date().toLocaleString("es-MX");
+          sheet.getRange(i + 1, 8).setValue("Presentado en Oficina");
+          sheet.getRange(i + 1, 9).setValue(horaLlegada);
+
+          return ContentService.createTextOutput(JSON.stringify({
+            status: "ok",
+            folio: rows[i][0],
+            asesor: rows[i][2],
+            cliente: rows[i][3],
+            auto: rows[i][6],
+            horaLlegada: horaLlegada
+          })).setMimeType(ContentService.MimeType.JSON);
+        }
+      }
+      return ContentService.createTextOutput(JSON.stringify({
+        status: "error",
+        mensaje: "Folio no encontrado"
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({
+      status: "error",
+      mensaje: err.toString()
+    })).setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    lock.releaseLock();
+  }
+}
