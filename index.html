@@ -41,9 +41,16 @@
         <input id="telefono" required placeholder="Teléfono (10 dígitos)" class="border rounded-lg p-2.5">
       </div>
       <div class="grid grid-cols-2 gap-3">
-        <input id="fecha" type="date" required class="border rounded-lg p-2.5">
-        <input id="hora" type="time" required class="border rounded-lg p-2.5">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-500 mb-1">Fecha (lun–sáb)</label>
+          <input id="fecha" type="date" required onchange="validarFechaNoDomingo(this)" class="w-full border rounded-lg p-2.5">
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-500 mb-1">Hora</label>
+          <input id="hora" type="time" required class="w-full border rounded-lg p-2.5">
+        </div>
       </div>
+      <p id="aviso-fecha" class="hidden text-xs font-semibold text-red-600"></p>
       <input id="auto" required placeholder="Auto de interés (ej. HRV HONDA)" class="w-full border rounded-lg p-2.5">
       <button id="btn-guardar" type="submit" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-bold py-3 rounded-xl">Generar Folio</button>
       <div id="msg-cita" class="hidden p-4 rounded-xl text-sm text-center"></div>
@@ -51,7 +58,9 @@
 
     <!-- MÓDULO RECEPCIÓN -->
     <form id="f-rec" onsubmit="event.preventDefault(); checkin();" class="hidden space-y-3">
-      <input id="folio-in" required placeholder="Folio (ej. S-2026-0001)" class="w-full border rounded-lg p-2.5 uppercase font-bold tracking-wider text-center text-lg">
+      <p class="text-xs text-slate-500">Busca por <b>Folio</b> o, si no lo trae, por <b>Teléfono</b>:</p>
+      <input id="folio-in" placeholder="Folio (ej. S-2026-0001)" class="w-full border rounded-lg p-2.5 uppercase font-bold tracking-wider text-center text-lg">
+      <input id="tel-in" placeholder="O teléfono del cliente (10 dígitos)" class="w-full border rounded-lg p-2.5 text-center">
       <button id="btn-rec" type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl">Confirmar Llegada</button>
       <div id="msg-rec" class="hidden p-4 rounded-xl text-sm"></div>
     </form>
@@ -61,7 +70,34 @@
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby4vk9mO_3wuaaKGehi8is67_k5TI6wj6QgylXR32C-kl0lJPwLOKmppXCMcO2H_5OC/exec";
     let mapaLideres = {};
 
-    document.getElementById("fecha").value = new Date().toISOString().split("T")[0];
+    function esDomingoISO(fechaStr) {
+      if (!fechaStr) return false;
+      const [y, m, d] = fechaStr.split("-").map(Number);
+      return new Date(Date.UTC(y, m - 1, d)).getUTCDay() === 0;
+    }
+
+    function siguienteDiaHabilISO() {
+      const dt = new Date();
+      if (dt.getDay() === 0) dt.setDate(dt.getDate() + 1);
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, "0");
+      const d = String(dt.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function validarFechaNoDomingo(input) {
+      const aviso = document.getElementById("aviso-fecha");
+      if (esDomingoISO(input.value)) {
+        input.value = "";
+        aviso.textContent = "Los domingos no se agendan citas. Elige de lunes a sábado.";
+        aviso.classList.remove("hidden");
+        return false;
+      }
+      aviso.classList.add("hidden");
+      return true;
+    }
+
+    document.getElementById("fecha").value = siguienteDiaHabilISO();
 
     const params = new URLSearchParams(window.location.search);
     const vista = (params.get("vista") || "").toLowerCase();
@@ -141,6 +177,9 @@
     }
 
     async function guardarCita() {
+      const fechaInput = document.getElementById("fecha");
+      if (!validarFechaNoDomingo(fechaInput)) return;
+
       const btn = document.getElementById("btn-guardar");
       const box = document.getElementById("msg-cita");
       const selAsesor = document.getElementById("asesor").value;
@@ -159,7 +198,7 @@
           lider: document.getElementById("lider").value.trim(),
           cliente: document.getElementById("cliente").value.trim(),
           telefono: document.getElementById("telefono").value.trim(),
-          fechaCita: document.getElementById("fecha").value,
+          fechaCita: fechaInput.value,
           horaCita: document.getElementById("hora").value,
           auto: document.getElementById("auto").value.trim()
         });
@@ -170,7 +209,7 @@
           box.innerHTML = "Folio creado: <div class='text-2xl font-black text-orange-400 mt-1'>" + data.folio + "</div>";
           document.getElementById("f-cita").reset();
           document.getElementById("asesor-manual").classList.add("hidden");
-          document.getElementById("fecha").value = new Date().toISOString().split("T")[0];
+          fechaInput.value = siguienteDiaHabilISO();
         } else if (data.status === "duplicado") {
           box.className = "p-4 rounded-xl text-sm text-center bg-amber-100 text-amber-900 border border-amber-300 font-semibold";
           box.innerHTML = data.mensaje;
@@ -187,24 +226,36 @@
     }
 
     async function checkin() {
-      const btn = document.getElementById("btn-rec");
+      const folioVal = document.getElementById("folio-in").value.trim();
+      const telVal = document.getElementById("tel-in").value.trim();
       const box = document.getElementById("msg-rec");
+
+      if (!folioVal && !telVal) {
+        box.classList.remove("hidden");
+        box.className = "p-4 rounded-xl text-sm bg-amber-100 text-amber-900 border border-amber-300";
+        box.textContent = "Escribe el folio o el teléfono del cliente.";
+        return;
+      }
+
+      const btn = document.getElementById("btn-rec");
       btn.disabled = true;
       btn.textContent = "Buscando...";
       box.classList.add("hidden");
       try {
         const data = await enviar({
           accion: "checkin",
-          folio: document.getElementById("folio-in").value.trim()
+          folio: folioVal,
+          telefono: telVal
         });
         box.classList.remove("hidden");
         if (data.status === "ok") {
           box.className = "p-4 rounded-xl text-sm bg-green-100 text-green-900 border border-green-300";
-          box.innerHTML = "<b>Visita Confirmada</b><br>Cliente: " + data.cliente + "<br>Asesor: <b>" + data.asesor + "</b>" + (data.lider ? "<br>Líder: " + data.lider : "") + "<br>Auto: " + data.auto + "<br>Hora llegada: " + data.horaLlegada;
+          box.innerHTML = "<b>Visita Confirmada</b><br>Folio: <b>" + data.folio + "</b><br>Cliente: " + data.cliente + "<br>Asesor: <b>" + data.asesor + "</b>" + (data.lider ? "<br>Líder: " + data.lider : "") + "<br>Auto: " + data.auto + "<br>Hora llegada: " + data.horaLlegada;
           document.getElementById("folio-in").value = "";
+          document.getElementById("tel-in").value = "";
         } else {
           box.className = "p-4 rounded-xl text-sm bg-red-100 text-red-900 border border-red-300";
-          box.innerHTML = data.mensaje || "Folio no encontrado";
+          box.innerHTML = data.mensaje || "No se encontró cita";
         }
       } catch (e) {
         alert("Error de conexión: " + e.message);
