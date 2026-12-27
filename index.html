@@ -1,271 +1,374 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Control de Citas | Avenia Motors</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Avenia Motors — Recepción CRM</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #18202c;
+      --muted: #5b6778;
+      --primary: #0f4c81;
+      --primary-hover: #0b3860;
+      --border: #d9e1ec;
+      --ok: #137333;
+      --err: #c5221f;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+    }
+    .contenedor {
+      max-width: 760px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+    }
+    h1 { margin: 0 0 4px; font-size: 1.35rem; }
+    .sub { margin: 0 0 18px; color: var(--muted); font-size: 0.92rem; }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: #eef2f7;
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .fila {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+    button.accion {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.accion:hover { background: var(--primary-hover); }
+    button.secundario {
+      background: #eef2f7;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .resumen {
+      margin-top: 14px;
+      border: 1px solid var(--primary);
+      background: #f3f8fc;
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .resumen ul { margin: 8px 0 14px; padding-left: 18px; }
+    .resumen li { margin-bottom: 4px; }
+    .bloque-campo { margin-bottom: 12px; }
+    .bloque-campo label { display: block; font-weight: 600; margin-bottom: 6px; }
+    .msg { margin-top: 12px; font-weight: 600; min-height: 20px; }
+    .msg.ok { color: var(--ok); }
+    .msg.err { color: var(--err); }
+  </style>
 </head>
-<body class="bg-slate-100 text-slate-800 p-4">
-  <div class="max-w-xl mx-auto bg-white rounded-2xl shadow p-6">
-    <div class="flex justify-between items-center mb-5 gap-2">
-      <div>
-        <h1 class="font-bold text-lg text-slate-900">Avenia Motors</h1>
-        <p id="subtitulo" class="text-xs text-slate-500">Control de Citas y Recepción</p>
-      </div>
-      <div id="menu-tabs" class="flex gap-2">
-        <button type="button" onclick="ver('asesores')" id="btn-tab-asesores" class="bg-orange-600 text-white px-3 py-2 rounded-lg text-xs font-bold">Nueva Cita</button>
-        <button type="button" onclick="ver('recepcion')" id="btn-tab-recepcion" class="bg-slate-800 text-white px-3 py-2 rounded-lg text-xs font-bold">Recepción</button>
-      </div>
+<body>
+  <div class="contenedor">
+    <h1>Recepción — Avenia Motors</h1>
+    <p class="sub">Check-in con confirmación de nombre y encuesta de salida.</p>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-tab="tab-checkin">Check-in</button>
+      <button type="button" class="tab-btn" data-tab="tab-encuesta">Encuesta de salida</button>
     </div>
 
-    <!-- MÓDULO ASESORES / NUEVA CITA -->
-    <form id="f-cita" onsubmit="event.preventDefault(); guardarCita();" class="space-y-3">
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div>
-          <label class="block text-[11px] font-bold text-slate-500 mb-1">Asesor</label>
-          <select id="asesor" required onchange="autocompletarLider()" class="w-full border rounded-lg p-2.5 bg-white">
-            <option value="">Cargando asesores...</option>
-          </select>
+    <!-- PESTAÑA 1: CHECK-IN -->
+    <section id="tab-checkin" class="tab-panel active">
+      <div class="fila">
+        <input type="text" id="checkin-folio" placeholder="Folio (ej. S-2026-0001)" />
+        <input type="tel" id="checkin-tel" placeholder="Teléfono (10 dígitos)" maxlength="15" />
+        <button type="button" class="accion" id="btn-preparar-checkin">Revisar datos</button>
+      </div>
+      <div id="checkin-msg" class="msg"></div>
+
+      <div id="modal-confirmacion-checkin" class="resumen" style="display:none;">
+        <h3 style="margin:0 0 8px;">Confirmar datos antes de registrar</h3>
+        <ul>
+          <li><strong>Folio:</strong> <span id="res-folio"></span></li>
+          <li><strong>Teléfono:</strong> <span id="res-tel"></span></li>
+          <li><strong>Cita:</strong> <span id="res-fecha"></span></li>
+          <li><strong>Unidad:</strong> <span id="res-auto"></span></li>
+          <li><strong>Asesor / Líder:</strong> <span id="res-asesor"></span> / <span id="res-lider"></span></li>
+        </ul>
+
+        <div class="bloque-campo">
+          <label>¿El nombre del cliente es correcto?</label>
+          <div id="vista-nombre-lectura">
+            <strong id="res-nombre-texto"></strong>
+            <button type="button" class="secundario" id="btn-editar-nombre" style="margin-left:8px;">No, corregir</button>
+          </div>
+          <div id="vista-nombre-edicion" class="fila" style="display:none; margin-top:6px;">
+            <input type="text" id="input-nombre-corregido" placeholder="Escribe el nombre correcto" />
+            <button type="button" class="secundario" id="btn-aplicar-nombre">Guardar nombre</button>
+          </div>
         </div>
-        <div>
-          <label class="block text-[11px] font-bold text-slate-500 mb-1">Líder (precargado)</label>
-          <input id="lider" required placeholder="Se llena automático" class="w-full border rounded-lg p-2.5 bg-slate-50">
+
+        <div class="fila" style="margin-bottom:0;">
+          <button type="button" class="accion" id="btn-confirmar-checkin">Sí, confirmar y registrar</button>
+          <button type="button" class="secundario" id="btn-cancelar-checkin">Cancelar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 2: ENCUESTA DE SALIDA -->
+    <section id="tab-encuesta" class="tab-panel">
+      <div class="fila">
+        <input type="text" id="enc-folio" placeholder="Folio de cita (ej. S-2026-0001)" />
+        <input type="tel" id="enc-tel" placeholder="Teléfono (10 dígitos)" maxlength="15" />
+      </div>
+
+      <div class="bloque-campo">
+        <label for="enc-compro">¿Compró?</label>
+        <select id="enc-compro">
+          <option value="">Selecciona una opción</option>
+          <option value="SI">Sí</option>
+          <option value="NO">No</option>
+        </select>
+      </div>
+
+      <div id="bloque-si-compro" class="bloque-campo" style="display:none;">
+        <label for="enc-folio-venta">Folio de venta externo (otro sistema)</label>
+        <input type="text" id="enc-folio-venta" placeholder="Captura el folio de venta" />
+      </div>
+
+      <div id="bloque-no-compro" style="display:none;">
+        <div class="bloque-campo">
+          <label for="enc-motivo-catalogo">Motivo de no compra</label>
+          <select id="enc-motivo-catalogo"></select>
+        </div>
+        <div id="bloque-motivo-otra" class="bloque-campo" style="display:none;">
+          <label for="enc-motivo-otra">Especifica la causa</label>
+          <input type="text" id="enc-motivo-otra" placeholder="Escribe la razón" />
         </div>
       </div>
 
-      <input id="asesor-manual" placeholder="Si elegiste Otro, escribe el nombre del asesor" class="hidden w-full border rounded-lg p-2.5">
-
-      <div class="grid grid-cols-2 gap-3">
-        <input id="cliente" required placeholder="Nombre del Cliente" class="border rounded-lg p-2.5">
-        <input id="telefono" required placeholder="Teléfono (10 dígitos)" class="border rounded-lg p-2.5">
-      </div>
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label class="block text-[11px] font-bold text-slate-500 mb-1">Fecha (lun–sáb)</label>
-          <input id="fecha" type="date" required onchange="validarFechaNoDomingo(this)" class="w-full border rounded-lg p-2.5">
-        </div>
-        <div>
-          <label class="block text-[11px] font-bold text-slate-500 mb-1">Hora</label>
-          <input id="hora" type="time" required class="w-full border rounded-lg p-2.5">
-        </div>
-      </div>
-      <p id="aviso-fecha" class="hidden text-xs font-semibold text-red-600"></p>
-      <input id="auto" required placeholder="Auto de interés (ej. HRV HONDA)" class="w-full border rounded-lg p-2.5">
-      <button id="btn-guardar" type="submit" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-bold py-3 rounded-xl">Generar Folio</button>
-      <div id="msg-cita" class="hidden p-4 rounded-xl text-sm text-center"></div>
-    </form>
-
-    <!-- MÓDULO RECEPCIÓN -->
-    <form id="f-rec" onsubmit="event.preventDefault(); checkin();" class="hidden space-y-3">
-      <p class="text-xs text-slate-500">Busca por <b>Folio</b> o, si no lo trae, por <b>Teléfono</b>:</p>
-      <input id="folio-in" placeholder="Folio (ej. S-2026-0001)" class="w-full border rounded-lg p-2.5 uppercase font-bold tracking-wider text-center text-lg">
-      <input id="tel-in" placeholder="O teléfono del cliente (10 dígitos)" class="w-full border rounded-lg p-2.5 text-center">
-      <button id="btn-rec" type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl">Confirmar Llegada</button>
-      <div id="msg-rec" class="hidden p-4 rounded-xl text-sm"></div>
-    </form>
+      <button type="button" class="accion" id="btn-guardar-encuesta">Guardar cierre</button>
+      <div id="enc-msg" class="msg"></div>
+    </section>
   </div>
 
   <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby4vk9mO_3wuaaKGehi8is67_k5TI6wj6QgylXR32C-kl0lJPwLOKmppXCMcO2H_5OC/exec";
-    let mapaLideres = {};
+    const SCRIPT_URL = "PEGA_AQUI_TU_URL_EXEC";
+    let citaPendiente = null;
 
-    function esDomingoISO(fechaStr) {
-      if (!fechaStr) return false;
-      const [y, m, d] = fechaStr.split("-").map(Number);
-      return new Date(Date.UTC(y, m - 1, d)).getUTCDay() === 0;
+    function setMsg(id, texto, tipo) {
+      const el = document.getElementById(id);
+      el.textContent = texto || "";
+      el.className = "msg" + (tipo ? " " + tipo : "");
     }
 
-    function siguienteDiaHabilISO() {
-      const dt = new Date();
-      if (dt.getDay() === 0) dt.setDate(dt.getDate() + 1);
-      const y = dt.getFullYear();
-      const m = String(dt.getMonth() + 1).padStart(2, "0");
-      const d = String(dt.getDate()).padStart(2, "0");
-      return `${y}-${m}-${d}`;
-    }
-
-    function validarFechaNoDomingo(input) {
-      const aviso = document.getElementById("aviso-fecha");
-      if (esDomingoISO(input.value)) {
-        input.value = "";
-        aviso.textContent = "Los domingos no se agendan citas. Elige de lunes a sábado.";
-        aviso.classList.remove("hidden");
-        return false;
-      }
-      aviso.classList.add("hidden");
-      return true;
-    }
-
-    document.getElementById("fecha").value = siguienteDiaHabilISO();
-
-    const params = new URLSearchParams(window.location.search);
-    const vista = (params.get("vista") || "").toLowerCase();
-
-    if (vista === "asesores") {
-      document.getElementById("menu-tabs").classList.add("hidden");
-      document.getElementById("subtitulo").textContent = "Módulo de Asesores (Nueva Cita)";
-      ver("asesores");
-    } else if (vista === "recepcion") {
-      document.getElementById("menu-tabs").classList.remove("hidden");
-      document.getElementById("subtitulo").textContent = "Módulo de Recepción";
-      ver("recepcion");
-    } else {
-      ver("asesores");
-    }
-
-    function ver(tab) {
-      const esAsesores = (tab === "asesores");
-      document.getElementById("f-cita").classList.toggle("hidden", !esAsesores);
-      document.getElementById("f-rec").classList.toggle("hidden", esAsesores);
-
-      document.getElementById("btn-tab-asesores").className = esAsesores
-        ? "bg-orange-600 text-white px-3 py-2 rounded-lg text-xs font-bold"
-        : "bg-slate-200 text-slate-700 px-3 py-2 rounded-lg text-xs font-bold";
-      document.getElementById("btn-tab-recepcion").className = !esAsesores
-        ? "bg-slate-800 text-white px-3 py-2 rounded-lg text-xs font-bold"
-        : "bg-slate-200 text-slate-700 px-3 py-2 rounded-lg text-xs font-bold";
-    }
-
-    async function cargarCatalogo() {
-      const select = document.getElementById("asesor");
-      try {
-        const res = await fetch(SCRIPT_URL + "?accion=catalogo");
-        const data = await res.json();
-        const lista = (data && data.status === "ok" && Array.isArray(data.catalogo)) ? data.catalogo : [];
-
-        mapaLideres = {};
-        let opciones = '<option value="">Selecciona asesor...</option>';
-        for (const item of lista) {
-          mapaLideres[item.asesor] = item.lider || "";
-          opciones += `<option value="${escapeHtml(item.asesor)}">${escapeHtml(item.asesor)}</option>`;
-        }
-        opciones += '<option value="Otro">Otro (escribir abajo)</option>';
-        select.innerHTML = opciones;
-      } catch (e) {
-        select.innerHTML = '<option value="">Selecciona asesor...</option><option value="Otro">Otro (escribir abajo)</option>';
-      }
-    }
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-    }
-
-    function autocompletarLider() {
-      const sel = document.getElementById("asesor").value;
-      const manual = document.getElementById("asesor-manual");
-      const liderInput = document.getElementById("lider");
-
-      manual.classList.toggle("hidden", sel !== "Otro");
-      manual.required = (sel === "Otro");
-
-      if (sel in mapaLideres) {
-        liderInput.value = mapaLideres[sel];
-      } else if (sel !== "Otro") {
-        liderInput.value = "";
-      }
-    }
-
-    async function enviar(payload) {
-      const res = await fetch(SCRIPT_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
       });
-      const txt = await res.text();
-      return JSON.parse(txt);
+    });
+
+    async function cargarMotivosNoCompra() {
+      const select = document.getElementById("enc-motivo-catalogo");
+      select.innerHTML = '<option value="">Cargando motivos...</option>';
+      try {
+        const res = await fetch(`${SCRIPT_URL}?accion=catalogo`);
+        const data = await res.json();
+        const motivos = Array.isArray(data.motivosNoCompra) ? data.motivosNoCompra : [];
+        select.innerHTML = '<option value="">Selecciona un causal</option>';
+        motivos.forEach(m => {
+          const opt = document.createElement("option");
+          opt.value = m;
+          opt.textContent = m;
+          select.appendChild(opt);
+        });
+        const optOtra = document.createElement("option");
+        optOtra.value = "__OTRAS__";
+        optOtra.textContent = "Otras";
+        select.appendChild(optOtra);
+      } catch (_) {
+        select.innerHTML = '<option value="">Selecciona un causal</option><option value="__OTRAS__">Otras</option>';
+      }
     }
 
-    async function guardarCita() {
-      const fechaInput = document.getElementById("fecha");
-      if (!validarFechaNoDomingo(fechaInput)) return;
-
-      const btn = document.getElementById("btn-guardar");
-      const box = document.getElementById("msg-cita");
-      const selAsesor = document.getElementById("asesor").value;
-      const asesorFinal = selAsesor === "Otro"
-        ? document.getElementById("asesor-manual").value.trim()
-        : selAsesor;
-
-      btn.disabled = true;
-      btn.textContent = "Guardando...";
-      box.classList.add("hidden");
+    document.getElementById("btn-preparar-checkin").addEventListener("click", async () => {
+      const folio = document.getElementById("checkin-folio").value.trim();
+      const telefono = document.getElementById("checkin-tel").value.trim();
+      setMsg("checkin-msg", "Consultando cita...");
 
       try {
-        const data = await enviar({
-          accion: "nueva_cita",
-          asesor: asesorFinal,
-          lider: document.getElementById("lider").value.trim(),
-          cliente: document.getElementById("cliente").value.trim(),
-          telefono: document.getElementById("telefono").value.trim(),
-          fechaCita: fechaInput.value,
-          horaCita: document.getElementById("hora").value,
-          auto: document.getElementById("auto").value.trim()
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({ accion: "consultar_cita", folio, telefono })
         });
-
-        box.classList.remove("hidden");
-        if (data.status === "ok") {
-          box.className = "p-4 rounded-xl text-sm text-center bg-slate-900 text-white";
-          box.innerHTML = "Folio creado: <div class='text-2xl font-black text-orange-400 mt-1'>" + data.folio + "</div>";
-          document.getElementById("f-cita").reset();
-          document.getElementById("asesor-manual").classList.add("hidden");
-          fechaInput.value = siguienteDiaHabilISO();
-        } else if (data.status === "duplicado") {
-          box.className = "p-4 rounded-xl text-sm text-center bg-amber-100 text-amber-900 border border-amber-300 font-semibold";
-          box.innerHTML = data.mensaje;
-        } else {
-          box.className = "p-4 rounded-xl text-sm text-center bg-red-100 text-red-900 border border-red-300";
-          box.innerHTML = "Error: " + (data.mensaje || "No se guardó");
+        const data = await res.json();
+        if (data.status !== "ok") {
+          setMsg("checkin-msg", data.mensaje || "No se encontró la cita.", "err");
+          return;
         }
-      } catch (e) {
-        alert("Error de conexión: " + e.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Generar Folio";
+        citaPendiente = data;
+        document.getElementById("res-folio").textContent = data.folio || "";
+        document.getElementById("res-tel").textContent = data.telefono || telefono;
+        document.getElementById("res-fecha").textContent = data.fechaHoraCita || "";
+        document.getElementById("res-auto").textContent = data.auto || "";
+        document.getElementById("res-asesor").textContent = data.asesor || "";
+        document.getElementById("res-lider").textContent = data.lider || "";
+        document.getElementById("res-nombre-texto").textContent = data.cliente || "";
+        document.getElementById("input-nombre-corregido").value = data.cliente || "";
+
+        document.getElementById("vista-nombre-lectura").style.display = "block";
+        document.getElementById("vista-nombre-edicion").style.display = "none";
+        document.getElementById("modal-confirmacion-checkin").style.display = "block";
+        setMsg("checkin-msg", "");
+      } catch (err) {
+        setMsg("checkin-msg", "Error al consultar: " + err.message, "err");
       }
-    }
+    });
 
-    async function checkin() {
-      const folioVal = document.getElementById("folio-in").value.trim();
-      const telVal = document.getElementById("tel-in").value.trim();
-      const box = document.getElementById("msg-rec");
+    document.getElementById("btn-editar-nombre").addEventListener("click", () => {
+      document.getElementById("vista-nombre-lectura").style.display = "none";
+      document.getElementById("vista-nombre-edicion").style.display = "grid";
+      document.getElementById("input-nombre-corregido").focus();
+    });
 
-      if (!folioVal && !telVal) {
-        box.classList.remove("hidden");
-        box.className = "p-4 rounded-xl text-sm bg-amber-100 text-amber-900 border border-amber-300";
-        box.textContent = "Escribe el folio o el teléfono del cliente.";
-        return;
-      }
+    document.getElementById("btn-aplicar-nombre").addEventListener("click", () => {
+      const nuevo = document.getElementById("input-nombre-corregido").value.trim();
+      if (!nuevo || !citaPendiente) return;
+      citaPendiente.cliente = nuevo;
+      document.getElementById("res-nombre-texto").textContent = nuevo;
+      document.getElementById("vista-nombre-edicion").style.display = "none";
+      document.getElementById("vista-nombre-lectura").style.display = "block";
+    });
 
-      const btn = document.getElementById("btn-rec");
-      btn.disabled = true;
-      btn.textContent = "Buscando...";
-      box.classList.add("hidden");
+    document.getElementById("btn-cancelar-checkin").addEventListener("click", () => {
+      citaPendiente = null;
+      document.getElementById("modal-confirmacion-checkin").style.display = "none";
+    });
+
+    document.getElementById("btn-confirmar-checkin").addEventListener("click", async () => {
+      if (!citaPendiente) return;
+      setMsg("checkin-msg", "Registrando llegada...");
       try {
-        const data = await enviar({
-          accion: "checkin",
-          folio: folioVal,
-          telefono: telVal
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            accion: "checkin",
+            folio: citaPendiente.folio,
+            telefono: citaPendiente.telefono,
+            clienteConfirmado: citaPendiente.cliente
+          })
         });
-        box.classList.remove("hidden");
-        if (data.status === "ok") {
-          box.className = "p-4 rounded-xl text-sm bg-green-100 text-green-900 border border-green-300";
-          box.innerHTML = "<b>Visita Confirmada</b><br>Folio: <b>" + data.folio + "</b><br>Cliente: " + data.cliente + "<br>Asesor: <b>" + data.asesor + "</b>" + (data.lider ? "<br>Líder: " + data.lider : "") + "<br>Auto: " + data.auto + "<br>Hora llegada: " + data.horaLlegada;
-          document.getElementById("folio-in").value = "";
-          document.getElementById("tel-in").value = "";
-        } else {
-          box.className = "p-4 rounded-xl text-sm bg-red-100 text-red-900 border border-red-300";
-          box.innerHTML = data.mensaje || "No se encontró cita";
+        const data = await res.json();
+        if (data.status !== "ok") {
+          setMsg("checkin-msg", data.mensaje || "No se pudo confirmar.", "err");
+          return;
         }
-      } catch (e) {
-        alert("Error de conexión: " + e.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Confirmar Llegada";
+        document.getElementById("modal-confirmacion-checkin").style.display = "none";
+        citaPendiente = null;
+        setMsg("checkin-msg", `Check-in confirmado (${data.folio} - ${data.cliente}, hora ${data.horaLlegada}).`, "ok");
+      } catch (err) {
+        setMsg("checkin-msg", "Error al confirmar: " + err.message, "err");
       }
-    }
+    });
 
-    cargarCatalogo();
+    document.getElementById("enc-compro").addEventListener("change", (e) => {
+      const val = e.target.value;
+      document.getElementById("bloque-si-compro").style.display = val === "SI" ? "block" : "none";
+      document.getElementById("bloque-no-compro").style.display = val === "NO" ? "block" : "none";
+    });
+
+    document.getElementById("enc-motivo-catalogo").addEventListener("change", (e) => {
+      document.getElementById("bloque-motivo-otra").style.display = e.target.value === "__OTRAS__" ? "block" : "none";
+    });
+
+    document.getElementById("btn-guardar-encuesta").addEventListener("click", async () => {
+      const folio = document.getElementById("enc-folio").value.trim();
+      const telefono = document.getElementById("enc-tel").value.trim();
+      const compro = document.getElementById("enc-compro").value;
+
+      if (!folio && !telefono) return setMsg("enc-msg", "Ingresa el folio o teléfono de la visita.", "err");
+      if (!compro) return setMsg("enc-msg", "Selecciona si el cliente compró (Sí o No).", "err");
+
+      const payload = { accion: "cerrar_visita", folio, telefono, compro };
+
+      if (compro === "SI") {
+        const folioCompra = document.getElementById("enc-folio-venta").value.trim();
+        if (!folioCompra) return setMsg("enc-msg", "Captura el folio de venta externo.", "err");
+        payload.folioCompra = folioCompra;
+      } else {
+        const sel = document.getElementById("enc-motivo-catalogo").value;
+        const esOtra = sel === "__OTRAS__";
+        const motivoOtro = document.getElementById("enc-motivo-otra").value.trim();
+        if (!sel) return setMsg("enc-msg", "Selecciona un causal de no compra.", "err");
+        if (esOtra && !motivoOtro) return setMsg("enc-msg", "Escribe la razón en Otras.", "err");
+        payload.esOtra = esOtra;
+        payload.motivoNoCompra = esOtra ? "" : sel;
+        payload.motivoOtro = motivoOtro;
+      }
+
+      setMsg("enc-msg", "Guardando cierre...");
+      try {
+        const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
+        const data = await res.json();
+        if (data.status !== "ok") return setMsg("enc-msg", data.mensaje || "No se pudo guardar.", "err");
+
+        setMsg("enc-msg", `Guardado (${data.folio}): ${data.estatusCierre} | Folio: ${data.folioCompra} | Motivo: ${data.motivoNoCompra}.`, "ok");
+        document.getElementById("enc-folio-venta").value = "";
+        document.getElementById("enc-motivo-otra").value = "";
+        document.getElementById("enc-compro").value = "";
+        document.getElementById("bloque-si-compro").style.display = "none";
+        document.getElementById("bloque-no-compro").style.display = "none";
+      } catch (err) {
+        setMsg("enc-msg", "Error al guardar: " + err.message, "err");
+      }
+    });
+
+    cargarMotivosNoCompra();
   </script>
 </body>
 </html>
