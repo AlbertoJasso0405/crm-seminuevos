@@ -27,7 +27,7 @@
       padding: 20px;
     }
     .contenedor {
-      max-width: 780px;
+      max-width: 820px;
       margin: 0 auto;
       background: var(--card);
       border: 1px solid var(--border);
@@ -123,6 +123,20 @@
     }
     .resumen ul { margin: 8px 0 14px; padding-left: 18px; }
     .resumen li { margin-bottom: 4px; }
+    .detalle-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .detalle-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .detalle-item span { display: block; font-size: 0.78rem; color: var(--muted); }
+    .detalle-item strong { font-size: 0.96rem; color: var(--navy); }
     .bloque-campo { margin-bottom: 12px; }
     .bloque-campo label { display: block; font-weight: 600; margin-bottom: 6px; color: var(--navy); }
     .msg { margin-top: 12px; font-weight: 600; min-height: 20px; }
@@ -139,6 +153,7 @@
       <button type="button" class="tab-btn active" data-tab="tab-checkin">Check-in</button>
       <button type="button" class="tab-btn" data-tab="tab-cita">Nueva cita</button>
       <button type="button" class="tab-btn" data-tab="tab-encuesta">Encuesta de salida</button>
+      <button type="button" class="tab-btn" data-tab="tab-consulta">Consulta</button>
     </div>
 
     <!-- NUEVA CITA -->
@@ -169,7 +184,6 @@
       </div>
       <div id="checkin-msg" class="msg"></div>
 
-      <!-- OPCION SI NO SE ENCUENTRA / BUSCÓ "no" -->
       <div id="panel-sin-telefono" class="resumen alerta-tel" style="display:none;">
         <h3 style="margin:0 0 6px; color:var(--orange-hover);">Número no encontrado o sin registro</h3>
         <p style="margin:0 0 12px; font-size:0.93rem;">
@@ -185,7 +199,6 @@
         </div>
       </div>
 
-      <!-- CONFIRMACIÓN PREVIA -->
       <div id="modal-confirmacion-checkin" class="resumen" style="display:none;">
         <h3 style="margin:0 0 8px; color:var(--navy);">Confirmar datos antes de registrar</h3>
         <ul>
@@ -220,6 +233,11 @@
           </div>
         </div>
 
+        <div class="bloque-campo">
+          <label for="checkin-atendido">Atendido por</label>
+          <select id="checkin-atendido"><option value="">Selecciona quién atiende</option></select>
+        </div>
+
         <div class="fila" style="margin-bottom:0;">
           <button type="button" class="naranja" id="btn-confirmar-checkin">Sí, confirmar y registrar</button>
           <button type="button" class="accion" id="btn-cancelar-checkin">Cancelar</button>
@@ -232,6 +250,11 @@
       <div class="fila">
         <input type="text" id="enc-folio" placeholder="Folio de cita (ej. S-2026-0001)" />
         <input type="text" id="enc-tel" placeholder='Teléfono (10 dígitos) o "no"' />
+      </div>
+
+      <div class="bloque-campo">
+        <label for="enc-atendido">Atendido por</label>
+        <select id="enc-atendido"><option value="">Selecciona quién atendió</option></select>
       </div>
 
       <div class="bloque-campo">
@@ -262,6 +285,20 @@
       <button type="button" class="naranja" id="btn-guardar-encuesta">Guardar cierre</button>
       <div id="enc-msg" class="msg"></div>
     </section>
+
+    <!-- CONSULTA (SOLO RECEPCIÓN) -->
+    <section id="tab-consulta" class="tab-panel">
+      <div class="fila">
+        <input type="text" id="cons-folio" placeholder="Folio de cita (ej. S-2026-0001)" />
+        <input type="text" id="cons-tel" placeholder="Teléfono (10 dígitos)" maxlength="15" />
+        <button type="button" class="accion" id="btn-buscar-consulta">Buscar cita</button>
+      </div>
+      <div id="cons-msg" class="msg"></div>
+      <div id="cons-resultado" class="resumen" style="display:none;">
+        <h3 style="margin:0 0 6px; color:var(--navy);">Detalle completo de la cita</h3>
+        <div id="cons-grid" class="detalle-grid"></div>
+      </div>
+    </section>
   </div>
 
   <script>
@@ -282,7 +319,7 @@
     function configurarVista() {
       if (vista === "recepcion") {
         document.getElementById("titulo-vista").textContent = "AVENIA — Recepción";
-        document.getElementById("sub-vista").textContent = "Check-in, registro de citas y encuesta de salida.";
+        document.getElementById("sub-vista").textContent = "Check-in, registro de citas, encuesta de salida y consulta.";
         document.getElementById("tabs-recepcion").style.display = "flex";
         document.getElementById("tab-checkin").classList.add("active");
       } else {
@@ -309,7 +346,7 @@
     document.querySelectorAll("#tabs-recepcion .tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll("#tabs-recepcion .tab-btn").forEach(b => b.classList.remove("active"));
-        document.querySelectorAll("#tab-checkin, #tab-cita, #tab-encuesta").forEach(p => p.classList.remove("active"));
+        document.querySelectorAll("#tab-checkin, #tab-cita, #tab-encuesta, #tab-consulta").forEach(p => p.classList.remove("active"));
         btn.classList.add("active");
         document.getElementById(btn.dataset.tab).classList.add("active");
       });
@@ -324,6 +361,22 @@
       }
     });
 
+    function llenarSelectPersonas(idSelect, placeholder, personas) {
+      const sel = document.getElementById(idSelect);
+      if (!sel) return;
+      const valorPrevio = sel.value;
+      sel.innerHTML = `<option value="">${placeholder}</option>`;
+      personas.forEach(nombre => {
+        const opt = document.createElement("option");
+        opt.value = nombre;
+        opt.textContent = nombre;
+        sel.appendChild(opt);
+      });
+      if (valorPrevio && personas.includes(valorPrevio)) {
+        sel.value = valorPrevio;
+      }
+    }
+
     async function cargarCatalogo() {
       const selAsesor = document.getElementById("cita-asesor");
       const selMotivo = document.getElementById("enc-motivo-catalogo");
@@ -333,13 +386,20 @@
         const data = JSON.parse(await res.text());
 
         catalogoAsesores = Array.isArray(data.catalogo) ? data.catalogo : [];
+        const nombresUnicos = Array.from(new Set(
+          catalogoAsesores.map(item => String(item.asesor || "").trim()).filter(Boolean)
+        ));
+
         selAsesor.innerHTML = '<option value="">Selecciona asesor</option>';
-        catalogoAsesores.forEach(item => {
+        nombresUnicos.forEach(nombre => {
           const opt = document.createElement("option");
-          opt.value = item.asesor;
-          opt.textContent = item.asesor;
+          opt.value = nombre;
+          opt.textContent = nombre;
           selAsesor.appendChild(opt);
         });
+
+        llenarSelectPersonas("checkin-atendido", "Selecciona quién atiende", nombresUnicos);
+        llenarSelectPersonas("enc-atendido", "Selecciona quién atendió", nombresUnicos);
 
         const motivos = Array.isArray(data.motivosNoCompra) ? data.motivosNoCompra : [];
         selMotivo.innerHTML = '<option value="">Selecciona un causal</option>';
@@ -426,6 +486,9 @@
       document.getElementById("input-nombre-corregido").value = data.cliente || "";
       document.getElementById("res-tel-texto").textContent = telActual;
       document.getElementById("input-tel-corregido").value = telActual === "no" ? "" : telActual;
+      if (data.atendidoPor) {
+        document.getElementById("checkin-atendido").value = data.atendidoPor;
+      }
       document.getElementById("vista-nombre-lectura").style.display = "block";
       document.getElementById("vista-nombre-edicion").style.display = "none";
       document.getElementById("vista-tel-lectura").style.display = "block";
@@ -570,24 +633,31 @@
 
     document.getElementById("btn-confirmar-checkin").addEventListener("click", async () => {
       if (!citaPendiente) return;
+      const atendidoPor = document.getElementById("checkin-atendido").value.trim();
+      if (!atendidoPor) {
+        return setMsg("checkin-msg", "Selecciona en 'Atendido por' quién atiende al cliente.", "err");
+      }
+
       if (citaPendiente.telefono === "no" && citaPendiente.folio === "SIN-FOLIO") {
         document.getElementById("modal-confirmacion-checkin").style.display = "none";
-        setMsg("checkin-msg", `Avance registrado sin teléfono para ${citaPendiente.cliente}.`, "ok");
+        setMsg("checkin-msg", `Avance registrado sin teléfono para ${citaPendiente.cliente} (Atendido por: ${atendidoPor}).`, "ok");
         citaPendiente = null;
         return;
       }
+
       setMsg("checkin-msg", "Registrando llegada...");
       try {
         const data = await postJson({
           accion: "checkin",
           folio: citaPendiente.folio,
           telefono: citaPendiente.telefono,
-          clienteConfirmado: citaPendiente.cliente
+          clienteConfirmado: citaPendiente.cliente,
+          atendidoPor
         });
         if (data.status !== "ok") return setMsg("checkin-msg", data.mensaje || "No se pudo confirmar.", "err");
         document.getElementById("modal-confirmacion-checkin").style.display = "none";
         citaPendiente = null;
-        setMsg("checkin-msg", `Check-in confirmado (${data.folio} - ${data.cliente}, hora ${data.horaLlegada}).`, "ok");
+        setMsg("checkin-msg", `Check-in confirmado (${data.folio} - ${data.cliente}, hora ${data.horaLlegada}, Atendido por: ${data.atendidoPor}).`, "ok");
       } catch (err) {
         setMsg("checkin-msg", err.message, "err");
       }
@@ -606,12 +676,14 @@
     document.getElementById("btn-guardar-encuesta").addEventListener("click", async () => {
       const folio = document.getElementById("enc-folio").value.trim();
       const telefono = document.getElementById("enc-tel").value.trim();
+      const atendidoPor = document.getElementById("enc-atendido").value.trim();
       const compro = document.getElementById("enc-compro").value;
 
       if (!folio && !telefono) return setMsg("enc-msg", "Ingresa el folio o teléfono de la visita.", "err");
+      if (!atendidoPor) return setMsg("enc-msg", "Selecciona en 'Atendido por' quién atendió al cliente.", "err");
       if (!compro) return setMsg("enc-msg", "Selecciona si el cliente compró (Sí o No).", "err");
 
-      const payload = { accion: "cerrar_visita", folio, telefono, compro };
+      const payload = { accion: "cerrar_visita", folio, telefono, atendidoPor, compro };
       if (compro === "SI") {
         const folioCompra = document.getElementById("enc-folio-venta").value.trim();
         if (!folioCompra) return setMsg("enc-msg", "Captura el folio de venta externo.", "err");
@@ -631,7 +703,7 @@
       try {
         const data = await postJson(payload);
         if (data.status !== "ok") return setMsg("enc-msg", data.mensaje || "No se pudo guardar.", "err");
-        setMsg("enc-msg", `Guardado (${data.folio}): ${data.estatusCierre} | Folio: ${data.folioCompra} | Motivo: ${data.motivoNoCompra}.`, "ok");
+        setMsg("enc-msg", `Guardado (${data.folio}): ${data.estatusCierre} | Folio: ${data.folioCompra} | Motivo: ${data.motivoNoCompra} | Atendido por: ${data.atendidoPor || atendidoPor}.`, "ok");
         document.getElementById("enc-folio-venta").value = "";
         document.getElementById("enc-motivo-otra").value = "";
         document.getElementById("enc-compro").value = "";
@@ -639,6 +711,59 @@
         document.getElementById("bloque-no-compro").style.display = "none";
       } catch (err) {
         setMsg("enc-msg", err.message, "err");
+      }
+    });
+
+    function renderCampoDetalle(etiqueta, valor) {
+      const div = document.createElement("div");
+      div.className = "detalle-item";
+      const span = document.createElement("span");
+      span.textContent = etiqueta;
+      const strong = document.createElement("strong");
+      strong.textContent = valor !== undefined && valor !== null && String(valor) !== "" ? String(valor) : "—";
+      div.appendChild(span);
+      div.appendChild(strong);
+      return div;
+    }
+
+    document.getElementById("btn-buscar-consulta").addEventListener("click", async () => {
+      const folio = document.getElementById("cons-folio").value.trim();
+      const telefono = document.getElementById("cons-tel").value.trim();
+      document.getElementById("cons-resultado").style.display = "none";
+
+      if (!folio && !telefono) {
+        return setMsg("cons-msg", "Ingresa el folio de cita o el teléfono (10 dígitos).", "err");
+      }
+
+      setMsg("cons-msg", "Buscando cita...");
+      try {
+        const data = await postJson({ accion: "consultar_cita", folio, telefono });
+        if (data.status !== "ok") {
+          return setMsg("cons-msg", data.mensaje || "No se encontró la cita.", "err");
+        }
+
+        const grid = document.getElementById("cons-grid");
+        grid.innerHTML = "";
+        grid.appendChild(renderCampoDetalle("Folio", data.folio));
+        grid.appendChild(renderCampoDetalle("Estatus visita", data.estatus));
+        grid.appendChild(renderCampoDetalle("Cliente", data.cliente));
+        grid.appendChild(renderCampoDetalle("Teléfono", data.telefono));
+        grid.appendChild(renderCampoDetalle("Fecha / hora de cita", data.fechaHoraCita));
+        grid.appendChild(renderCampoDetalle("Auto de interés", data.auto));
+        grid.appendChild(renderCampoDetalle("Asesor", data.asesor));
+        grid.appendChild(renderCampoDetalle("Líder", data.lider));
+        grid.appendChild(renderCampoDetalle("Atendido por", data.atendidoPor));
+        grid.appendChild(renderCampoDetalle("Hora check-in", data.horaCheckin));
+        grid.appendChild(renderCampoDetalle("Estatus cierre", data.estatusCierre));
+        grid.appendChild(renderCampoDetalle("Folio compra", data.folioCompra));
+        grid.appendChild(renderCampoDetalle("Motivo no compra", data.motivoNoCompra));
+        grid.appendChild(renderCampoDetalle("Fecha registro", data.fechaRegistro));
+        grid.appendChild(renderCampoDetalle("Fecha salida", data.fechaSalida));
+
+        document.getElementById("cons-resultado").style.display = "block";
+        setMsg("cons-msg", "");
+      } catch (err) {
+        setMsg("cons-msg", err.message, "err");
       }
     });
 
