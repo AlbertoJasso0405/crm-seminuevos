@@ -3,16 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Avenia Motors — CRM</title>
+  <title>CRM — Recepción y Citas</title>
   <style>
     :root {
-      --bg: #f4f6f9;
+      --bg: #f3f5f8;
       --card: #ffffff;
-      --text: #18202c;
-      --muted: #5b6778;
-      --primary: #0f4c81;
-      --primary-hover: #0b3860;
-      --border: #d9e1ec;
+      --text: #102033;
+      --muted: #56657a;
+      --navy: #0b2545;
+      --navy-hover: #071930;
+      --orange: #e85d04;
+      --orange-hover: #c94d00;
+      --border: #d6dfe9;
       --ok: #137333;
       --err: #c5221f;
     }
@@ -29,11 +31,12 @@
       margin: 0 auto;
       background: var(--card);
       border: 1px solid var(--border);
+      border-top: 5px solid var(--orange);
       border-radius: 12px;
       padding: 24px;
-      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+      box-shadow: 0 8px 26px rgba(11, 37, 69, 0.08);
     }
-    h1 { margin: 0 0 4px; font-size: 1.35rem; }
+    h1 { margin: 0 0 4px; font-size: 1.35rem; color: var(--navy); }
     .sub { margin: 0 0 18px; color: var(--muted); font-size: 0.92rem; }
     .tabs {
       display: flex;
@@ -46,16 +49,16 @@
     .tab-btn {
       border: 1px solid var(--border);
       background: #eef2f7;
-      color: var(--text);
+      color: var(--navy);
       padding: 9px 14px;
       border-radius: 8px;
       cursor: pointer;
       font-weight: 600;
     }
     .tab-btn.active {
-      background: var(--primary);
+      background: var(--navy);
       color: #fff;
-      border-color: var(--primary);
+      border-color: var(--navy);
     }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
@@ -74,8 +77,12 @@
       font-size: 0.95rem;
       background: #fff;
     }
+    input:focus, select:focus {
+      outline: 2px solid rgba(232, 93, 4, 0.25);
+      border-color: var(--orange);
+    }
     button.accion {
-      background: var(--primary);
+      background: var(--navy);
       color: #fff;
       border: none;
       padding: 10px 16px;
@@ -83,11 +90,21 @@
       font-weight: 600;
       cursor: pointer;
     }
-    button.accion:hover { background: var(--primary-hover); }
+    button.accion:hover { background: var(--navy-hover); }
+    button.naranja {
+      background: var(--orange);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.naranja:hover { background: var(--orange-hover); }
     button.secundario {
-      background: #eef2f7;
-      color: var(--text);
-      border: 1px solid var(--border);
+      background: #fff7ed;
+      color: var(--orange-hover);
+      border: 1px solid var(--orange);
       padding: 8px 12px;
       border-radius: 8px;
       cursor: pointer;
@@ -95,15 +112,19 @@
     }
     .resumen {
       margin-top: 14px;
-      border: 1px solid var(--primary);
-      background: #f3f8fc;
+      border: 1px solid var(--navy);
+      background: #f4f7fb;
       border-radius: 10px;
       padding: 16px;
+    }
+    .resumen.alerta-tel {
+      border-color: var(--orange);
+      background: #fff7ed;
     }
     .resumen ul { margin: 8px 0 14px; padding-left: 18px; }
     .resumen li { margin-bottom: 4px; }
     .bloque-campo { margin-bottom: 12px; }
-    .bloque-campo label { display: block; font-weight: 600; margin-bottom: 6px; }
+    .bloque-campo label { display: block; font-weight: 600; margin-bottom: 6px; color: var(--navy); }
     .msg { margin-top: 12px; font-weight: 600; min-height: 20px; }
     .msg.ok { color: var(--ok); }
     .msg.err { color: var(--err); }
@@ -111,7 +132,7 @@
 </head>
 <body>
   <div class="contenedor">
-    <h1 id="titulo-vista">Avenia Motors — CRM</h1>
+    <h1 id="titulo-vista">CRM</h1>
     <p id="sub-vista" class="sub"></p>
 
     <div id="tabs-recepcion" class="tabs" style="display:none;">
@@ -120,7 +141,7 @@
       <button type="button" class="tab-btn" data-tab="tab-encuesta">Encuesta de salida</button>
     </div>
 
-    <!-- NUEVA CITA (DISPONIBLE EN ASESORES Y RECEPCIÓN) -->
+    <!-- NUEVA CITA -->
     <section id="tab-cita" class="tab-panel">
       <div class="fila">
         <select id="cita-asesor"><option value="">Selecciona asesor</option></select>
@@ -135,21 +156,38 @@
         <input type="time" id="cita-hora" />
         <input type="text" id="cita-auto" placeholder="Auto de interés" />
       </div>
-      <button type="button" class="accion" id="btn-guardar-cita">Registrar cita</button>
+      <button type="button" class="naranja" id="btn-guardar-cita">Registrar cita</button>
       <div id="cita-msg" class="msg"></div>
     </section>
 
-    <!-- VISTA RECEPCIÓN: CHECK-IN -->
+    <!-- CHECK-IN -->
     <section id="tab-checkin" class="tab-panel">
       <div class="fila">
         <input type="text" id="checkin-folio" placeholder="Folio (ej. S-2026-0001)" />
-        <input type="tel" id="checkin-tel" placeholder="Teléfono (10 dígitos)" maxlength="15" />
+        <input type="text" id="checkin-tel" placeholder='Teléfono (10 dígitos) o "no"' />
         <button type="button" class="accion" id="btn-preparar-checkin">Revisar datos</button>
       </div>
       <div id="checkin-msg" class="msg"></div>
 
+      <!-- OPCION SI NO SE ENCUENTRA / BUSCÓ "no" -->
+      <div id="panel-sin-telefono" class="resumen alerta-tel" style="display:none;">
+        <h3 style="margin:0 0 6px; color:var(--orange-hover);">Número no encontrado o sin registro</h3>
+        <p style="margin:0 0 12px; font-size:0.93rem;">
+          Si el cliente desea dar su número, ingrésalo con un folio para vincularlo; si no, puedes avanzar sin teléfono.
+        </p>
+        <div class="fila">
+          <input type="text" id="alt-folio" placeholder="Folio de cita (ej. S-2026-0001)" />
+          <input type="tel" id="alt-tel" placeholder="Nuevo teléfono (10 dígitos)" maxlength="15" />
+        </div>
+        <div class="fila" style="margin-bottom:0;">
+          <button type="button" class="naranja" id="btn-guardar-alt-tel">Registrar teléfono</button>
+          <button type="button" class="accion" id="btn-avanzar-sin-tel">Avanzar sin teléfono (no)</button>
+        </div>
+      </div>
+
+      <!-- CONFIRMACIÓN PREVIA -->
       <div id="modal-confirmacion-checkin" class="resumen" style="display:none;">
-        <h3 style="margin:0 0 8px;">Confirmar datos antes de registrar</h3>
+        <h3 style="margin:0 0 8px; color:var(--navy);">Confirmar datos antes de registrar</h3>
         <ul>
           <li><strong>Folio:</strong> <span id="res-folio"></span></li>
           <li><strong>Teléfono:</strong> <span id="res-tel"></span></li>
@@ -171,17 +209,17 @@
         </div>
 
         <div class="fila" style="margin-bottom:0;">
-          <button type="button" class="accion" id="btn-confirmar-checkin">Sí, confirmar y registrar</button>
-          <button type="button" class="secundario" id="btn-cancelar-checkin">Cancelar</button>
+          <button type="button" class="naranja" id="btn-confirmar-checkin">Sí, confirmar y registrar</button>
+          <button type="button" class="accion" id="btn-cancelar-checkin">Cancelar</button>
         </div>
       </div>
     </section>
 
-    <!-- VISTA RECEPCIÓN: ENCUESTA DE SALIDA -->
+    <!-- ENCUESTA DE SALIDA -->
     <section id="tab-encuesta" class="tab-panel">
       <div class="fila">
         <input type="text" id="enc-folio" placeholder="Folio de cita (ej. S-2026-0001)" />
-        <input type="tel" id="enc-tel" placeholder="Teléfono (10 dígitos)" maxlength="15" />
+        <input type="text" id="enc-tel" placeholder='Teléfono (10 dígitos) o "no"' />
       </div>
 
       <div class="bloque-campo">
@@ -209,7 +247,7 @@
         </div>
       </div>
 
-      <button type="button" class="accion" id="btn-guardar-encuesta">Guardar cierre</button>
+      <button type="button" class="naranja" id="btn-guardar-encuesta">Guardar cierre</button>
       <div id="enc-msg" class="msg"></div>
     </section>
   </div>
@@ -226,13 +264,12 @@
       if (!fechaStr) return false;
       const partes = fechaStr.split("-").map(Number);
       if (partes.length !== 3) return false;
-      const fecha = new Date(partes[0], partes[1] - 1, partes[2]);
-      return fecha.getDay() === 0;
+      return new Date(partes[0], partes[1] - 1, partes[2]).getDay() === 0;
     }
 
     function configurarVista() {
       if (vista === "recepcion") {
-        document.getElementById("titulo-vista").textContent = "Recepción — Avenia Motors";
+        document.getElementById("titulo-vista").textContent = "Recepción — CRM";
         document.getElementById("sub-vista").textContent = "Check-in, registro de citas y encuesta de salida.";
         document.getElementById("tabs-recepcion").style.display = "flex";
         document.getElementById("tab-checkin").classList.add("active");
@@ -281,8 +318,7 @@
       selMotivo.innerHTML = '<option value="">Cargando motivos...</option>';
       try {
         const res = await fetch(`${SCRIPT_URL}?accion=catalogo`);
-        const text = await res.text();
-        const data = JSON.parse(text);
+        const data = JSON.parse(await res.text());
 
         catalogoAsesores = Array.isArray(data.catalogo) ? data.catalogo : [];
         selAsesor.innerHTML = '<option value="">Selecciona asesor</option>';
@@ -359,13 +395,32 @@
       }
     });
 
+    function mostrarPanelSinTelefono(folioInicial) {
+      document.getElementById("modal-confirmacion-checkin").style.display = "none";
+      document.getElementById("alt-folio").value = folioInicial || "";
+      document.getElementById("alt-tel").value = "";
+      document.getElementById("panel-sin-telefono").style.display = "block";
+    }
+
     document.getElementById("btn-preparar-checkin").addEventListener("click", async () => {
       const folio = document.getElementById("checkin-folio").value.trim();
       const telefono = document.getElementById("checkin-tel").value.trim();
+      document.getElementById("panel-sin-telefono").style.display = "none";
       setMsg("checkin-msg", "Consultando cita...");
+
+      if (telefono === "no" && !folio) {
+        setMsg("checkin-msg", "Número no encontrado (se buscó con 'no').", "err");
+        mostrarPanelSinTelefono("");
+        return;
+      }
+
       try {
         const data = await postJson({ accion: "consultar_cita", folio, telefono });
-        if (data.status !== "ok") return setMsg("checkin-msg", data.mensaje || "No se encontró la cita.", "err");
+        if (data.status !== "ok") {
+          setMsg("checkin-msg", data.mensaje || "Número no encontrado.", "err");
+          mostrarPanelSinTelefono(folio);
+          return;
+        }
         citaPendiente = data;
         document.getElementById("res-folio").textContent = data.folio || "";
         document.getElementById("res-tel").textContent = data.telefono || telefono;
@@ -382,6 +437,65 @@
       } catch (err) {
         setMsg("checkin-msg", err.message, "err");
       }
+    });
+
+    document.getElementById("btn-guardar-alt-tel").addEventListener("click", async () => {
+      const folio = document.getElementById("alt-folio").value.trim();
+      const digitos = document.getElementById("alt-tel").value.replace(/\D/g, "").slice(-10);
+      if (!folio || digitos.length !== 10) {
+        return setMsg("checkin-msg", "Ingresa el folio y un teléfono válido de 10 dígitos.", "err");
+      }
+      setMsg("checkin-msg", "Guardando teléfono...");
+      try {
+        const resTel = await postJson({ accion: "actualizar_telefono", folio, telefono: digitos });
+        if (resTel.status !== "ok") return setMsg("checkin-msg", resTel.mensaje || "No se pudo guardar el teléfono.", "err");
+
+        const cita = await postJson({ accion: "consultar_cita", folio, telefono: digitos });
+        if (cita.status !== "ok") return setMsg("checkin-msg", "Teléfono guardado; ya puedes revisar el folio.", "ok");
+
+        document.getElementById("panel-sin-telefono").style.display = "none";
+        citaPendiente = cita;
+        document.getElementById("res-folio").textContent = cita.folio || "";
+        document.getElementById("res-tel").textContent = cita.telefono || digitos;
+        document.getElementById("res-fecha").textContent = cita.fechaHoraCita || "";
+        document.getElementById("res-auto").textContent = cita.auto || "";
+        document.getElementById("res-asesor").textContent = cita.asesor || "";
+        document.getElementById("res-lider").textContent = cita.lider || "";
+        document.getElementById("res-nombre-texto").textContent = cita.cliente || "";
+        document.getElementById("input-nombre-corregido").value = cita.cliente || "";
+        document.getElementById("vista-nombre-lectura").style.display = "block";
+        document.getElementById("vista-nombre-edicion").style.display = "none";
+        document.getElementById("modal-confirmacion-checkin").style.display = "block";
+        setMsg("checkin-msg", "Teléfono registrado. Confirma los datos.", "ok");
+      } catch (err) {
+        setMsg("checkin-msg", err.message, "err");
+      }
+    });
+
+    document.getElementById("btn-avanzar-sin-tel").addEventListener("click", () => {
+      const folio = document.getElementById("alt-folio").value.trim() || document.getElementById("checkin-folio").value.trim();
+      document.getElementById("panel-sin-telefono").style.display = "none";
+      citaPendiente = {
+        folio: folio || "SIN-FOLIO",
+        telefono: "no",
+        fechaHoraCita: "Sin cita previa",
+        auto: "Por confirmar",
+        asesor: "Recepción",
+        lider: "",
+        cliente: "Cliente sin registro previo"
+      };
+      document.getElementById("res-folio").textContent = citaPendiente.folio;
+      document.getElementById("res-tel").textContent = "no";
+      document.getElementById("res-fecha").textContent = citaPendiente.fechaHoraCita;
+      document.getElementById("res-auto").textContent = citaPendiente.auto;
+      document.getElementById("res-asesor").textContent = citaPendiente.asesor;
+      document.getElementById("res-lider").textContent = citaPendiente.lider;
+      document.getElementById("res-nombre-texto").textContent = citaPendiente.cliente;
+      document.getElementById("input-nombre-corregido").value = citaPendiente.cliente;
+      document.getElementById("vista-nombre-lectura").style.display = "block";
+      document.getElementById("vista-nombre-edicion").style.display = "none";
+      document.getElementById("modal-confirmacion-checkin").style.display = "block";
+      setMsg("checkin-msg", "Avanzando sin teléfono ('no'). Verifica o corrige el nombre.", "ok");
     });
 
     document.getElementById("btn-editar-nombre").addEventListener("click", () => {
@@ -406,6 +520,12 @@
 
     document.getElementById("btn-confirmar-checkin").addEventListener("click", async () => {
       if (!citaPendiente) return;
+      if (citaPendiente.telefono === "no" && citaPendiente.folio === "SIN-FOLIO") {
+        document.getElementById("modal-confirmacion-checkin").style.display = "none";
+        setMsg("checkin-msg", `Avance registrado sin teléfono para ${citaPendiente.cliente}.`, "ok");
+        citaPendiente = null;
+        return;
+      }
       setMsg("checkin-msg", "Registrando llegada...");
       try {
         const data = await postJson({
