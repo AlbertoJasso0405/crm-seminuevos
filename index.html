@@ -128,7 +128,7 @@
       </div>
       <div class="fila">
         <input type="text" id="cita-cliente" placeholder="Nombre del cliente" />
-        <input type="tel" id="cita-tel" placeholder="Teléfono (10 dígitos)" maxlength="15" />
+        <input type="text" id="cita-tel" placeholder='Teléfono (10 dígitos) o "no"' />
       </div>
       <div class="fila">
         <input type="date" id="cita-fecha" />
@@ -318,22 +318,31 @@
     });
 
     document.getElementById("btn-guardar-cita").addEventListener("click", async () => {
+      const telRaw = document.getElementById("cita-tel").value.trim();
+      const esSinTelefono = telRaw === "no";
+      const digitos = telRaw.replace(/\D/g, "").slice(-10);
+
       const payload = {
         accion: "nueva_cita",
         asesor: document.getElementById("cita-asesor").value.trim(),
         lider: document.getElementById("cita-lider").value.trim(),
         cliente: document.getElementById("cita-cliente").value.trim(),
-        telefono: document.getElementById("cita-tel").value.trim(),
+        telefono: esSinTelefono ? "no" : digitos,
         fechaCita: document.getElementById("cita-fecha").value,
         horaCita: document.getElementById("cita-hora").value,
         auto: document.getElementById("cita-auto").value.trim()
       };
-      if (!payload.asesor || !payload.cliente || !payload.telefono) {
-        return setMsg("cita-msg", "Completa asesor, cliente y teléfono.", "err");
+
+      if (!payload.asesor || !payload.cliente || !telRaw) {
+        return setMsg("cita-msg", 'Completa asesor, cliente y teléfono (o escribe "no").', "err");
+      }
+      if (!esSinTelefono && digitos.length !== 10) {
+        return setMsg("cita-msg", 'El teléfono debe tener 10 dígitos o ser exactamente "no" en minúscula.', "err");
       }
       if (esDomingo(payload.fechaCita)) {
         return setMsg("cita-msg", "No se pueden agendar citas en domingo.", "err");
       }
+
       setMsg("cita-msg", "Registrando cita...");
       try {
         const data = await postJson(payload);
