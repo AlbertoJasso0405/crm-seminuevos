@@ -6,102 +6,27 @@
   <title>Avenia Motors — Recepción CRM</title>
   <style>
     :root {
-      --bg: #f4f6f9;
-      --card: #ffffff;
-      --text: #18202c;
-      --muted: #5b6778;
-      --primary: #0f4c81;
-      --primary-hover: #0b3860;
-      --border: #d9e1ec;
-      --ok: #137333;
-      --err: #c5221f;
+      --bg: #f4f6f9; --card: #ffffff; --text: #18202c; --muted: #5b6778;
+      --primary: #0f4c81; --primary-hover: #0b3860; --border: #d9e1ec;
+      --ok: #137333; --err: #c5221f;
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 20px;
-    }
-    .contenedor {
-      max-width: 760px;
-      margin: 0 auto;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 24px;
-      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
-    }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); padding: 20px; }
+    .contenedor { max-width: 780px; margin: 0 auto; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06); }
     h1 { margin: 0 0 4px; font-size: 1.35rem; }
     .sub { margin: 0 0 18px; color: var(--muted); font-size: 0.92rem; }
-    .tabs {
-      display: flex;
-      gap: 8px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 12px;
-      margin-bottom: 20px;
-      flex-wrap: wrap;
-    }
-    .tab-btn {
-      border: 1px solid var(--border);
-      background: #eef2f7;
-      color: var(--text);
-      padding: 9px 14px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 600;
-    }
-    .tab-btn.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
+    .tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+    .tab-btn { border: 1px solid var(--border); background: #eef2f7; color: var(--text); padding: 9px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
-    .fila {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 10px;
-      margin-bottom: 12px;
-      align-items: center;
-    }
-    input, select {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.95rem;
-      background: #fff;
-    }
-    button.accion {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      padding: 10px 16px;
-      border-radius: 8px;
-      font-weight: 600;
-      cursor: pointer;
-    }
+    .fila { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 12px; align-items: center; }
+    input, select { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem; background: #fff; }
+    button.accion { background: var(--primary); color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; }
     button.accion:hover { background: var(--primary-hover); }
-    button.secundario {
-      background: #eef2f7;
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 8px 12px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 600;
-    }
-    .resumen {
-      margin-top: 14px;
-      border: 1px solid var(--primary);
-      background: #f3f8fc;
-      border-radius: 10px;
-      padding: 16px;
-    }
+    button.secundario { background: #eef2f7; color: var(--text); border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    .resumen { margin-top: 14px; border: 1px solid var(--primary); background: #f3f8fc; border-radius: 10px; padding: 16px; }
     .resumen ul { margin: 8px 0 14px; padding-left: 18px; }
-    .resumen li { margin-bottom: 4px; }
     .bloque-campo { margin-bottom: 12px; }
     .bloque-campo label { display: block; font-weight: 600; margin-bottom: 6px; }
     .msg { margin-top: 12px; font-weight: 600; min-height: 20px; }
@@ -112,15 +37,35 @@
 <body>
   <div class="contenedor">
     <h1>Recepción — Avenia Motors</h1>
-    <p class="sub">Check-in con confirmación de nombre y encuesta de salida.</p>
+    <p class="sub">Registro de citas, check-in con confirmación de nombre y encuesta de salida.</p>
 
     <div class="tabs">
-      <button type="button" class="tab-btn active" data-tab="tab-checkin">Check-in</button>
+      <button type="button" class="tab-btn active" data-tab="tab-cita">Nueva cita</button>
+      <button type="button" class="tab-btn" data-tab="tab-checkin">Check-in</button>
       <button type="button" class="tab-btn" data-tab="tab-encuesta">Encuesta de salida</button>
     </div>
 
+    <!-- PESTAÑA 0: NUEVA CITA -->
+    <section id="tab-cita" class="tab-panel active">
+      <div class="fila">
+        <select id="cita-asesor"><option value="">Selecciona asesor</option></select>
+        <input type="text" id="cita-lider" placeholder="Líder (se llena automático)" readonly />
+      </div>
+      <div class="fila">
+        <input type="text" id="cita-cliente" placeholder="Nombre del cliente" />
+        <input type="tel" id="cita-tel" placeholder="Teléfono (10 dígitos)" maxlength="15" />
+      </div>
+      <div class="fila">
+        <input type="date" id="cita-fecha" />
+        <input type="time" id="cita-hora" />
+        <input type="text" id="cita-auto" placeholder="Auto de interés" />
+      </div>
+      <button type="button" class="accion" id="btn-guardar-cita">Registrar cita</button>
+      <div id="cita-msg" class="msg"></div>
+    </section>
+
     <!-- PESTAÑA 1: CHECK-IN -->
-    <section id="tab-checkin" class="tab-panel active">
+    <section id="tab-checkin" class="tab-panel">
       <div class="fila">
         <input type="text" id="checkin-folio" placeholder="Folio (ej. S-2026-0001)" />
         <input type="tel" id="checkin-tel" placeholder="Teléfono (10 dígitos)" maxlength="15" />
@@ -137,7 +82,6 @@
           <li><strong>Unidad:</strong> <span id="res-auto"></span></li>
           <li><strong>Asesor / Líder:</strong> <span id="res-asesor"></span> / <span id="res-lider"></span></li>
         </ul>
-
         <div class="bloque-campo">
           <label>¿El nombre del cliente es correcto?</label>
           <div id="vista-nombre-lectura">
@@ -149,7 +93,6 @@
             <button type="button" class="secundario" id="btn-aplicar-nombre">Guardar nombre</button>
           </div>
         </div>
-
         <div class="fila" style="margin-bottom:0;">
           <button type="button" class="accion" id="btn-confirmar-checkin">Sí, confirmar y registrar</button>
           <button type="button" class="secundario" id="btn-cancelar-checkin">Cancelar</button>
@@ -163,7 +106,6 @@
         <input type="text" id="enc-folio" placeholder="Folio de cita (ej. S-2026-0001)" />
         <input type="tel" id="enc-tel" placeholder="Teléfono (10 dígitos)" maxlength="15" />
       </div>
-
       <div class="bloque-campo">
         <label for="enc-compro">¿Compró?</label>
         <select id="enc-compro">
@@ -172,12 +114,10 @@
           <option value="NO">No</option>
         </select>
       </div>
-
       <div id="bloque-si-compro" class="bloque-campo" style="display:none;">
         <label for="enc-folio-venta">Folio de venta externo (otro sistema)</label>
         <input type="text" id="enc-folio-venta" placeholder="Captura el folio de venta" />
       </div>
-
       <div id="bloque-no-compro" style="display:none;">
         <div class="bloque-campo">
           <label for="enc-motivo-catalogo">Motivo de no compra</label>
@@ -188,7 +128,6 @@
           <input type="text" id="enc-motivo-otra" placeholder="Escribe la razón" />
         </div>
       </div>
-
       <button type="button" class="accion" id="btn-guardar-encuesta">Guardar cierre</button>
       <div id="enc-msg" class="msg"></div>
     </section>
@@ -197,11 +136,19 @@
   <script>
     const SCRIPT_URL = "PEGA_AQUI_TU_URL_EXEC";
     let citaPendiente = null;
+    let catalogoAsesores = [];
 
     function setMsg(id, texto, tipo) {
       const el = document.getElementById(id);
       el.textContent = texto || "";
       el.className = "msg" + (tipo ? " " + tipo : "");
+    }
+
+    async function postJson(payload) {
+      const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
+      const text = await res.text();
+      try { return JSON.parse(text); }
+      catch (_) { throw new Error("Respuesta no JSON de Apps Script (revisa URL /exec y permisos)."); }
     }
 
     document.querySelectorAll(".tab-btn").forEach(btn => {
@@ -213,44 +160,82 @@
       });
     });
 
-    async function cargarMotivosNoCompra() {
-      const select = document.getElementById("enc-motivo-catalogo");
-      select.innerHTML = '<option value="">Cargando motivos...</option>';
+    async function cargarCatalogo() {
+      const selAsesor = document.getElementById("cita-asesor");
+      const selMotivo = document.getElementById("enc-motivo-catalogo");
+      selMotivo.innerHTML = '<option value="">Cargando motivos...</option>';
       try {
         const res = await fetch(`${SCRIPT_URL}?accion=catalogo`);
-        const data = await res.json();
+        const text = await res.text();
+        const data = JSON.parse(text);
+
+        catalogoAsesores = Array.isArray(data.catalogo) ? data.catalogo : [];
+        selAsesor.innerHTML = '<option value="">Selecciona asesor</option>';
+        catalogoAsesores.forEach(item => {
+          const opt = document.createElement("option");
+          opt.value = item.asesor;
+          opt.textContent = item.asesor;
+          selAsesor.appendChild(opt);
+        });
+
         const motivos = Array.isArray(data.motivosNoCompra) ? data.motivosNoCompra : [];
-        select.innerHTML = '<option value="">Selecciona un causal</option>';
+        selMotivo.innerHTML = '<option value="">Selecciona un causal</option>';
         motivos.forEach(m => {
           const opt = document.createElement("option");
           opt.value = m;
           opt.textContent = m;
-          select.appendChild(opt);
+          selMotivo.appendChild(opt);
         });
         const optOtra = document.createElement("option");
         optOtra.value = "__OTRAS__";
         optOtra.textContent = "Otras";
-        select.appendChild(optOtra);
-      } catch (_) {
-        select.innerHTML = '<option value="">Selecciona un causal</option><option value="__OTRAS__">Otras</option>';
+        selMotivo.appendChild(optOtra);
+      } catch (err) {
+        selMotivo.innerHTML = '<option value="">Selecciona un causal</option><option value="__OTRAS__">Otras</option>';
+        setMsg("cita-msg", "No se pudo cargar Catálogo: " + err.message, "err");
       }
     }
+
+    document.getElementById("cita-asesor").addEventListener("change", (e) => {
+      const found = catalogoAsesores.find(x => x.asesor === e.target.value);
+      document.getElementById("cita-lider").value = found ? found.lider : "";
+    });
+
+    document.getElementById("btn-guardar-cita").addEventListener("click", async () => {
+      const payload = {
+        accion: "nueva_cita",
+        asesor: document.getElementById("cita-asesor").value.trim(),
+        lider: document.getElementById("cita-lider").value.trim(),
+        cliente: document.getElementById("cita-cliente").value.trim(),
+        telefono: document.getElementById("cita-tel").value.trim(),
+        fechaCita: document.getElementById("cita-fecha").value,
+        horaCita: document.getElementById("cita-hora").value,
+        auto: document.getElementById("cita-auto").value.trim()
+      };
+      if (!payload.asesor || !payload.cliente || !payload.telefono) {
+        return setMsg("cita-msg", "Completa asesor, cliente y teléfono.", "err");
+      }
+      setMsg("cita-msg", "Registrando cita...");
+      try {
+        const data = await postJson(payload);
+        if (data.status === "duplicado") return setMsg("cita-msg", data.mensaje, "err");
+        if (data.status !== "ok") return setMsg("cita-msg", data.mensaje || "Error al registrar.", "err");
+        setMsg("cita-msg", `Cita registrada con folio ${data.folio}.`, "ok");
+        document.getElementById("cita-cliente").value = "";
+        document.getElementById("cita-tel").value = "";
+        document.getElementById("cita-auto").value = "";
+      } catch (err) {
+        setMsg("cita-msg", err.message, "err");
+      }
+    });
 
     document.getElementById("btn-preparar-checkin").addEventListener("click", async () => {
       const folio = document.getElementById("checkin-folio").value.trim();
       const telefono = document.getElementById("checkin-tel").value.trim();
       setMsg("checkin-msg", "Consultando cita...");
-
       try {
-        const res = await fetch(SCRIPT_URL, {
-          method: "POST",
-          body: JSON.stringify({ accion: "consultar_cita", folio, telefono })
-        });
-        const data = await res.json();
-        if (data.status !== "ok") {
-          setMsg("checkin-msg", data.mensaje || "No se encontró la cita.", "err");
-          return;
-        }
+        const data = await postJson({ accion: "consultar_cita", folio, telefono });
+        if (data.status !== "ok") return setMsg("checkin-msg", data.mensaje || "No se encontró la cita.", "err");
         citaPendiente = data;
         document.getElementById("res-folio").textContent = data.folio || "";
         document.getElementById("res-tel").textContent = data.telefono || telefono;
@@ -260,13 +245,12 @@
         document.getElementById("res-lider").textContent = data.lider || "";
         document.getElementById("res-nombre-texto").textContent = data.cliente || "";
         document.getElementById("input-nombre-corregido").value = data.cliente || "";
-
         document.getElementById("vista-nombre-lectura").style.display = "block";
         document.getElementById("vista-nombre-edicion").style.display = "none";
         document.getElementById("modal-confirmacion-checkin").style.display = "block";
         setMsg("checkin-msg", "");
       } catch (err) {
-        setMsg("checkin-msg", "Error al consultar: " + err.message, "err");
+        setMsg("checkin-msg", err.message, "err");
       }
     });
 
@@ -294,25 +278,18 @@
       if (!citaPendiente) return;
       setMsg("checkin-msg", "Registrando llegada...");
       try {
-        const res = await fetch(SCRIPT_URL, {
-          method: "POST",
-          body: JSON.stringify({
-            accion: "checkin",
-            folio: citaPendiente.folio,
-            telefono: citaPendiente.telefono,
-            clienteConfirmado: citaPendiente.cliente
-          })
+        const data = await postJson({
+          accion: "checkin",
+          folio: citaPendiente.folio,
+          telefono: citaPendiente.telefono,
+          clienteConfirmado: citaPendiente.cliente
         });
-        const data = await res.json();
-        if (data.status !== "ok") {
-          setMsg("checkin-msg", data.mensaje || "No se pudo confirmar.", "err");
-          return;
-        }
+        if (data.status !== "ok") return setMsg("checkin-msg", data.mensaje || "No se pudo confirmar.", "err");
         document.getElementById("modal-confirmacion-checkin").style.display = "none";
         citaPendiente = null;
         setMsg("checkin-msg", `Check-in confirmado (${data.folio} - ${data.cliente}, hora ${data.horaLlegada}).`, "ok");
       } catch (err) {
-        setMsg("checkin-msg", "Error al confirmar: " + err.message, "err");
+        setMsg("checkin-msg", err.message, "err");
       }
     });
 
@@ -335,7 +312,6 @@
       if (!compro) return setMsg("enc-msg", "Selecciona si el cliente compró (Sí o No).", "err");
 
       const payload = { accion: "cerrar_visita", folio, telefono, compro };
-
       if (compro === "SI") {
         const folioCompra = document.getElementById("enc-folio-venta").value.trim();
         if (!folioCompra) return setMsg("enc-msg", "Captura el folio de venta externo.", "err");
@@ -353,10 +329,8 @@
 
       setMsg("enc-msg", "Guardando cierre...");
       try {
-        const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
-        const data = await res.json();
+        const data = await postJson(payload);
         if (data.status !== "ok") return setMsg("enc-msg", data.mensaje || "No se pudo guardar.", "err");
-
         setMsg("enc-msg", `Guardado (${data.folio}): ${data.estatusCierre} | Folio: ${data.folioCompra} | Motivo: ${data.motivoNoCompra}.`, "ok");
         document.getElementById("enc-folio-venta").value = "";
         document.getElementById("enc-motivo-otra").value = "";
@@ -364,11 +338,11 @@
         document.getElementById("bloque-si-compro").style.display = "none";
         document.getElementById("bloque-no-compro").style.display = "none";
       } catch (err) {
-        setMsg("enc-msg", "Error al guardar: " + err.message, "err");
+        setMsg("enc-msg", err.message, "err");
       }
     });
 
-    cargarMotivosNoCompra();
+    cargarCatalogo();
   </script>
 </body>
 </html>
