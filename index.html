@@ -190,7 +190,6 @@
         <h3 style="margin:0 0 8px; color:var(--navy);">Confirmar datos antes de registrar</h3>
         <ul>
           <li><strong>Folio:</strong> <span id="res-folio"></span></li>
-          <li><strong>Teléfono:</strong> <span id="res-tel"></span></li>
           <li><strong>Cita:</strong> <span id="res-fecha"></span></li>
           <li><strong>Unidad:</strong> <span id="res-auto"></span></li>
           <li><strong>Asesor / Líder:</strong> <span id="res-asesor"></span> / <span id="res-lider"></span></li>
@@ -205,6 +204,19 @@
           <div id="vista-nombre-edicion" class="fila" style="display:none; margin-top:6px;">
             <input type="text" id="input-nombre-corregido" placeholder="Escribe el nombre correcto" />
             <button type="button" class="secundario" id="btn-aplicar-nombre">Guardar nombre</button>
+          </div>
+        </div>
+
+        <div class="bloque-campo" id="bloque-tel-resumen">
+          <label>Teléfono del cliente</label>
+          <div id="vista-tel-lectura">
+            <strong id="res-tel-texto"></strong>
+            <button type="button" class="secundario" id="btn-editar-tel" style="margin-left:8px;">Corregir / registrar teléfono</button>
+          </div>
+          <div id="vista-tel-edicion" class="fila" style="display:none; margin-top:6px;">
+            <input type="tel" id="input-tel-corregido" placeholder='10 dígitos o "no"' maxlength="15" />
+            <button type="button" class="secundario" id="btn-guardar-tel-resumen">Guardar teléfono</button>
+            <button type="button" class="accion" id="btn-cancelar-tel-resumen">Cancelar</button>
           </div>
         </div>
 
@@ -402,6 +414,25 @@
       document.getElementById("panel-sin-telefono").style.display = "block";
     }
 
+    function poblarResumenCheckin(data, telefonoFallback) {
+      citaPendiente = data;
+      const telActual = data.telefono || telefonoFallback || "no";
+      document.getElementById("res-folio").textContent = data.folio || "";
+      document.getElementById("res-fecha").textContent = data.fechaHoraCita || "";
+      document.getElementById("res-auto").textContent = data.auto || "";
+      document.getElementById("res-asesor").textContent = data.asesor || "";
+      document.getElementById("res-lider").textContent = data.lider || "";
+      document.getElementById("res-nombre-texto").textContent = data.cliente || "";
+      document.getElementById("input-nombre-corregido").value = data.cliente || "";
+      document.getElementById("res-tel-texto").textContent = telActual;
+      document.getElementById("input-tel-corregido").value = telActual === "no" ? "" : telActual;
+      document.getElementById("vista-nombre-lectura").style.display = "block";
+      document.getElementById("vista-nombre-edicion").style.display = "none";
+      document.getElementById("vista-tel-lectura").style.display = "block";
+      document.getElementById("vista-tel-edicion").style.display = "none";
+      document.getElementById("modal-confirmacion-checkin").style.display = "block";
+    }
+
     document.getElementById("btn-preparar-checkin").addEventListener("click", async () => {
       const folio = document.getElementById("checkin-folio").value.trim();
       const telefono = document.getElementById("checkin-tel").value.trim();
@@ -421,18 +452,7 @@
           mostrarPanelSinTelefono(folio);
           return;
         }
-        citaPendiente = data;
-        document.getElementById("res-folio").textContent = data.folio || "";
-        document.getElementById("res-tel").textContent = data.telefono || telefono;
-        document.getElementById("res-fecha").textContent = data.fechaHoraCita || "";
-        document.getElementById("res-auto").textContent = data.auto || "";
-        document.getElementById("res-asesor").textContent = data.asesor || "";
-        document.getElementById("res-lider").textContent = data.lider || "";
-        document.getElementById("res-nombre-texto").textContent = data.cliente || "";
-        document.getElementById("input-nombre-corregido").value = data.cliente || "";
-        document.getElementById("vista-nombre-lectura").style.display = "block";
-        document.getElementById("vista-nombre-edicion").style.display = "none";
-        document.getElementById("modal-confirmacion-checkin").style.display = "block";
+        poblarResumenCheckin(data, telefono);
         setMsg("checkin-msg", "");
       } catch (err) {
         setMsg("checkin-msg", err.message, "err");
@@ -451,22 +471,13 @@
         if (resTel.status !== "ok") return setMsg("checkin-msg", resTel.mensaje || "No se pudo guardar el teléfono.", "err");
 
         const cita = await postJson({ accion: "consultar_cita", folio, telefono: digitos });
-        if (cita.status !== "ok") return setMsg("checkin-msg", "Teléfono guardado; ya puedes revisar el folio.", "ok");
-
         document.getElementById("panel-sin-telefono").style.display = "none";
-        citaPendiente = cita;
-        document.getElementById("res-folio").textContent = cita.folio || "";
-        document.getElementById("res-tel").textContent = cita.telefono || digitos;
-        document.getElementById("res-fecha").textContent = cita.fechaHoraCita || "";
-        document.getElementById("res-auto").textContent = cita.auto || "";
-        document.getElementById("res-asesor").textContent = cita.asesor || "";
-        document.getElementById("res-lider").textContent = cita.lider || "";
-        document.getElementById("res-nombre-texto").textContent = cita.cliente || "";
-        document.getElementById("input-nombre-corregido").value = cita.cliente || "";
-        document.getElementById("vista-nombre-lectura").style.display = "block";
-        document.getElementById("vista-nombre-edicion").style.display = "none";
-        document.getElementById("modal-confirmacion-checkin").style.display = "block";
-        setMsg("checkin-msg", "Teléfono registrado. Confirma los datos.", "ok");
+        if (cita.status === "ok") {
+          poblarResumenCheckin(cita, digitos);
+          setMsg("checkin-msg", "Teléfono registrado. Confirma los datos.", "ok");
+        } else {
+          setMsg("checkin-msg", "Teléfono guardado; ya puedes revisar el folio.", "ok");
+        }
       } catch (err) {
         setMsg("checkin-msg", err.message, "err");
       }
@@ -475,7 +486,7 @@
     document.getElementById("btn-avanzar-sin-tel").addEventListener("click", () => {
       const folio = document.getElementById("alt-folio").value.trim() || document.getElementById("checkin-folio").value.trim();
       document.getElementById("panel-sin-telefono").style.display = "none";
-      citaPendiente = {
+      poblarResumenCheckin({
         folio: folio || "SIN-FOLIO",
         telefono: "no",
         fechaHoraCita: "Sin cita previa",
@@ -483,19 +494,8 @@
         asesor: "Recepción",
         lider: "",
         cliente: "Cliente sin registro previo"
-      };
-      document.getElementById("res-folio").textContent = citaPendiente.folio;
-      document.getElementById("res-tel").textContent = "no";
-      document.getElementById("res-fecha").textContent = citaPendiente.fechaHoraCita;
-      document.getElementById("res-auto").textContent = citaPendiente.auto;
-      document.getElementById("res-asesor").textContent = citaPendiente.asesor;
-      document.getElementById("res-lider").textContent = citaPendiente.lider;
-      document.getElementById("res-nombre-texto").textContent = citaPendiente.cliente;
-      document.getElementById("input-nombre-corregido").value = citaPendiente.cliente;
-      document.getElementById("vista-nombre-lectura").style.display = "block";
-      document.getElementById("vista-nombre-edicion").style.display = "none";
-      document.getElementById("modal-confirmacion-checkin").style.display = "block";
-      setMsg("checkin-msg", "Avanzando sin teléfono ('no'). Verifica o corrige el nombre.", "ok");
+      }, "no");
+      setMsg("checkin-msg", "Avanzando sin teléfono ('no'). Verifica o corrige el nombre o teléfono.", "ok");
     });
 
     document.getElementById("btn-editar-nombre").addEventListener("click", () => {
@@ -511,6 +511,56 @@
       document.getElementById("res-nombre-texto").textContent = nuevo;
       document.getElementById("vista-nombre-edicion").style.display = "none";
       document.getElementById("vista-nombre-lectura").style.display = "block";
+    });
+
+    document.getElementById("btn-editar-tel").addEventListener("click", () => {
+      document.getElementById("vista-tel-lectura").style.display = "none";
+      document.getElementById("vista-tel-edicion").style.display = "grid";
+      document.getElementById("input-tel-corregido").focus();
+    });
+
+    document.getElementById("btn-cancelar-tel-resumen").addEventListener("click", () => {
+      document.getElementById("vista-tel-edicion").style.display = "none";
+      document.getElementById("vista-tel-lectura").style.display = "block";
+    });
+
+    document.getElementById("btn-guardar-tel-resumen").addEventListener("click", async () => {
+      if (!citaPendiente) return;
+      const raw = document.getElementById("input-tel-corregido").value.trim();
+      const esSinTel = raw === "no";
+      const digitos = raw.replace(/\D/g, "").slice(-10);
+      const valorFinal = esSinTel ? "no" : digitos;
+
+      if (!esSinTel && digitos.length !== 10) {
+        return setMsg("checkin-msg", 'Ingresa un teléfono de 10 dígitos o "no".', "err");
+      }
+
+      if (citaPendiente.folio === "SIN-FOLIO") {
+        citaPendiente.telefono = valorFinal;
+        document.getElementById("res-tel-texto").textContent = valorFinal;
+        document.getElementById("vista-tel-edicion").style.display = "none";
+        document.getElementById("vista-tel-lectura").style.display = "block";
+        return setMsg("checkin-msg", "Teléfono actualizado en el resumen.", "ok");
+      }
+
+      setMsg("checkin-msg", "Actualizando teléfono...");
+      try {
+        const res = await postJson({
+          accion: "actualizar_telefono",
+          folio: citaPendiente.folio,
+          telefono: valorFinal
+        });
+        if (res.status !== "ok") {
+          return setMsg("checkin-msg", res.mensaje || "No se pudo actualizar el teléfono.", "err");
+        }
+        citaPendiente.telefono = res.telefono || valorFinal;
+        document.getElementById("res-tel-texto").textContent = citaPendiente.telefono;
+        document.getElementById("vista-tel-edicion").style.display = "none";
+        document.getElementById("vista-tel-lectura").style.display = "block";
+        setMsg("checkin-msg", "Teléfono actualizado en la hoja.", "ok");
+      } catch (err) {
+        setMsg("checkin-msg", err.message, "err");
+      }
     });
 
     document.getElementById("btn-cancelar-checkin").addEventListener("click", () => {
