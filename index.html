@@ -139,6 +139,7 @@
     .detalle-item strong { font-size: 0.96rem; color: var(--navy); }
     .bloque-campo { margin-bottom: 12px; }
     .bloque-campo label { display: block; font-weight: 600; margin-bottom: 6px; color: var(--navy); }
+    .linea-valor { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .msg { margin-top: 12px; font-weight: 600; min-height: 20px; }
     .msg.ok { color: var(--ok); }
     .msg.err { color: var(--err); }
@@ -210,9 +211,9 @@
 
         <div class="bloque-campo">
           <label>¿El nombre del cliente es correcto?</label>
-          <div id="vista-nombre-lectura">
+          <div id="vista-nombre-lectura" class="linea-valor">
             <strong id="res-nombre-texto"></strong>
-            <button type="button" class="secundario" id="btn-editar-nombre" style="margin-left:8px;">No, corregir</button>
+            <button type="button" class="secundario" id="btn-editar-nombre">No, corregir</button>
           </div>
           <div id="vista-nombre-edicion" class="fila" style="display:none; margin-top:6px;">
             <input type="text" id="input-nombre-corregido" placeholder="Escribe el nombre correcto" />
@@ -222,9 +223,9 @@
 
         <div class="bloque-campo" id="bloque-tel-resumen">
           <label>Teléfono del cliente</label>
-          <div id="vista-tel-lectura">
+          <div id="vista-tel-lectura" class="linea-valor">
             <strong id="res-tel-texto"></strong>
-            <button type="button" class="secundario" id="btn-editar-tel" style="margin-left:8px;">Corregir / registrar teléfono</button>
+            <button type="button" class="secundario" id="btn-editar-tel">Corregir / registrar teléfono</button>
           </div>
           <div id="vista-tel-edicion" class="fila" style="display:none; margin-top:6px;">
             <input type="tel" id="input-tel-corregido" placeholder='10 dígitos o "no"' maxlength="15" />
@@ -234,7 +235,7 @@
         </div>
 
         <div class="bloque-campo">
-          <label for="checkin-atendido">Atendido por</label>
+          <label for="checkin-atendido">Atendido por (líderes primero, luego asesores)</label>
           <select id="checkin-atendido"><option value="">Selecciona quién atiende</option></select>
         </div>
 
@@ -250,11 +251,20 @@
       <div class="fila">
         <input type="text" id="enc-folio" placeholder="Folio de cita (ej. S-2026-0001)" />
         <input type="text" id="enc-tel" placeholder='Teléfono (10 dígitos) o "no"' />
+        <button type="button" class="accion" id="btn-cargar-encuesta">Buscar cita</button>
       </div>
 
       <div class="bloque-campo">
-        <label for="enc-atendido">Atendido por</label>
-        <select id="enc-atendido"><option value="">Selecciona quién atendió</option></select>
+        <label>Atendido por</label>
+        <div id="enc-atendido-lectura" class="linea-valor">
+          <strong id="enc-atendido-texto">Sin cargar (busca folio o selecciona)</strong>
+          <button type="button" class="secundario" id="btn-modificar-enc-atendido">Modificar</button>
+        </div>
+        <div id="enc-atendido-edicion" class="fila" style="display:none; margin-top:6px;">
+          <select id="enc-atendido"><option value="">Selecciona quién atendió</option></select>
+          <button type="button" class="secundario" id="btn-aplicar-enc-atendido">Aplicar</button>
+          <button type="button" class="accion" id="btn-cancelar-enc-atendido">Cancelar</button>
+        </div>
       </div>
 
       <div class="bloque-campo">
@@ -308,6 +318,8 @@
 
     let citaPendiente = null;
     let catalogoAsesores = [];
+    let personasLideresPrimero = [];
+    let atendidoEncuestaActual = "";
 
     function esDomingo(fechaStr) {
       if (!fechaStr) return false;
@@ -361,10 +373,10 @@
       }
     });
 
-    function llenarSelectPersonas(idSelect, placeholder, personas) {
+    function llenarSelectPersonas(idSelect, placeholder, personas, valorSeleccionado) {
       const sel = document.getElementById(idSelect);
       if (!sel) return;
-      const valorPrevio = sel.value;
+      const previo = valorSeleccionado !== undefined ? valorSeleccionado : sel.value;
       sel.innerHTML = `<option value="">${placeholder}</option>`;
       personas.forEach(nombre => {
         const opt = document.createElement("option");
@@ -372,8 +384,14 @@
         opt.textContent = nombre;
         sel.appendChild(opt);
       });
-      if (valorPrevio && personas.includes(valorPrevio)) {
-        sel.value = valorPrevio;
+      if (previo) {
+        if (!personas.includes(previo)) {
+          const optExtra = document.createElement("option");
+          optExtra.value = previo;
+          optExtra.textContent = previo;
+          sel.appendChild(optExtra);
+        }
+        sel.value = previo;
       }
     }
 
@@ -386,20 +404,34 @@
         const data = JSON.parse(await res.text());
 
         catalogoAsesores = Array.isArray(data.catalogo) ? data.catalogo : [];
-        const nombresUnicos = Array.from(new Set(
-          catalogoAsesores.map(item => String(item.asesor || "").trim()).filter(Boolean)
-        ));
+        const lideres = [];
+        const asesores = [];
+        const vistos = new Set();
+
+        catalogoAsesores.forEach(item => {
+          const l = String(item.lider || "").trim();
+          const a = String(item.asesor || "").trim();
+          if (l && !vistos.has(l.toLowerCase())) {
+            lideres.push(l);
+            vistos.add(l.toLowerCase());
+          }
+          if (a) asesores.push(a);
+        });
+
+        const asesoresUnicos = Array.from(new Set(asesores));
+        const asesoresSinLider = asesoresUnicos.filter(a => !vistos.has(a.toLowerCase()));
+        personasLideresPrimero = [...lideres, ...asesoresSinLider];
 
         selAsesor.innerHTML = '<option value="">Selecciona asesor</option>';
-        nombresUnicos.forEach(nombre => {
+        asesoresUnicos.forEach(nombre => {
           const opt = document.createElement("option");
           opt.value = nombre;
           opt.textContent = nombre;
           selAsesor.appendChild(opt);
         });
 
-        llenarSelectPersonas("checkin-atendido", "Selecciona quién atiende", nombresUnicos);
-        llenarSelectPersonas("enc-atendido", "Selecciona quién atendió", nombresUnicos);
+        llenarSelectPersonas("checkin-atendido", "Selecciona quién atiende", personasLideresPrimero);
+        llenarSelectPersonas("enc-atendido", "Selecciona quién atendió", personasLideresPrimero, atendidoEncuestaActual);
 
         const motivos = Array.isArray(data.motivosNoCompra) ? data.motivosNoCompra : [];
         selMotivo.innerHTML = '<option value="">Selecciona un causal</option>';
@@ -486,12 +518,10 @@
       document.getElementById("input-nombre-corregido").value = data.cliente || "";
       document.getElementById("res-tel-texto").textContent = telActual;
       document.getElementById("input-tel-corregido").value = telActual === "no" ? "" : telActual;
-      if (data.atendidoPor) {
-        document.getElementById("checkin-atendido").value = data.atendidoPor;
-      }
-      document.getElementById("vista-nombre-lectura").style.display = "block";
+      llenarSelectPersonas("checkin-atendido", "Selecciona quién atiende", personasLideresPrimero, data.atendidoPor || "");
+      document.getElementById("vista-nombre-lectura").style.display = "flex";
       document.getElementById("vista-nombre-edicion").style.display = "none";
-      document.getElementById("vista-tel-lectura").style.display = "block";
+      document.getElementById("vista-tel-lectura").style.display = "flex";
       document.getElementById("vista-tel-edicion").style.display = "none";
       document.getElementById("modal-confirmacion-checkin").style.display = "block";
     }
@@ -573,7 +603,7 @@
       citaPendiente.cliente = nuevo;
       document.getElementById("res-nombre-texto").textContent = nuevo;
       document.getElementById("vista-nombre-edicion").style.display = "none";
-      document.getElementById("vista-nombre-lectura").style.display = "block";
+      document.getElementById("vista-nombre-lectura").style.display = "flex";
     });
 
     document.getElementById("btn-editar-tel").addEventListener("click", () => {
@@ -584,7 +614,7 @@
 
     document.getElementById("btn-cancelar-tel-resumen").addEventListener("click", () => {
       document.getElementById("vista-tel-edicion").style.display = "none";
-      document.getElementById("vista-tel-lectura").style.display = "block";
+      document.getElementById("vista-tel-lectura").style.display = "flex";
     });
 
     document.getElementById("btn-guardar-tel-resumen").addEventListener("click", async () => {
@@ -602,7 +632,7 @@
         citaPendiente.telefono = valorFinal;
         document.getElementById("res-tel-texto").textContent = valorFinal;
         document.getElementById("vista-tel-edicion").style.display = "none";
-        document.getElementById("vista-tel-lectura").style.display = "block";
+        document.getElementById("vista-tel-lectura").style.display = "flex";
         return setMsg("checkin-msg", "Teléfono actualizado en el resumen.", "ok");
       }
 
@@ -619,7 +649,7 @@
         citaPendiente.telefono = res.telefono || valorFinal;
         document.getElementById("res-tel-texto").textContent = citaPendiente.telefono;
         document.getElementById("vista-tel-edicion").style.display = "none";
-        document.getElementById("vista-tel-lectura").style.display = "block";
+        document.getElementById("vista-tel-lectura").style.display = "flex";
         setMsg("checkin-msg", "Teléfono actualizado en la hoja.", "ok");
       } catch (err) {
         setMsg("checkin-msg", err.message, "err");
@@ -663,6 +693,49 @@
       }
     });
 
+    async function cargarAtendidoEncuesta() {
+      const folio = document.getElementById("enc-folio").value.trim();
+      const telefono = document.getElementById("enc-tel").value.trim();
+      if (!folio && !telefono) return;
+      setMsg("enc-msg", "Consultando registro...");
+      try {
+        const data = await postJson({ accion: "consultar_cita", folio, telefono });
+        if (data.status !== "ok") {
+          return setMsg("enc-msg", data.mensaje || "No se encontró la cita.", "err");
+        }
+        atendidoEncuestaActual = String(data.atendidoPor || "").trim();
+        document.getElementById("enc-atendido-texto").textContent = atendidoEncuestaActual || "No registrado en check-in";
+        llenarSelectPersonas("enc-atendido", "Selecciona quién atendió", personasLideresPrimero, atendidoEncuestaActual);
+        setMsg("enc-msg", "");
+      } catch (err) {
+        setMsg("enc-msg", err.message, "err");
+      }
+    }
+
+    document.getElementById("btn-cargar-encuesta").addEventListener("click", cargarAtendidoEncuesta);
+    document.getElementById("enc-folio").addEventListener("blur", cargarAtendidoEncuesta);
+
+    document.getElementById("btn-modificar-enc-atendido").addEventListener("click", () => {
+      llenarSelectPersonas("enc-atendido", "Selecciona quién atendió", personasLideresPrimero, atendidoEncuestaActual);
+      document.getElementById("enc-atendido-lectura").style.display = "none";
+      document.getElementById("enc-atendido-edicion").style.display = "grid";
+    });
+
+    document.getElementById("btn-aplicar-enc-atendido").addEventListener("click", () => {
+      const elegido = document.getElementById("enc-atendido").value.trim();
+      if (!elegido) return setMsg("enc-msg", "Selecciona un nombre de la lista.", "err");
+      atendidoEncuestaActual = elegido;
+      document.getElementById("enc-atendido-texto").textContent = elegido;
+      document.getElementById("enc-atendido-edicion").style.display = "none";
+      document.getElementById("enc-atendido-lectura").style.display = "flex";
+      setMsg("enc-msg", "");
+    });
+
+    document.getElementById("btn-cancelar-enc-atendido").addEventListener("click", () => {
+      document.getElementById("enc-atendido-edicion").style.display = "none";
+      document.getElementById("enc-atendido-lectura").style.display = "flex";
+    });
+
     document.getElementById("enc-compro").addEventListener("change", (e) => {
       const val = e.target.value;
       document.getElementById("bloque-si-compro").style.display = val === "SI" ? "block" : "none";
@@ -676,11 +749,11 @@
     document.getElementById("btn-guardar-encuesta").addEventListener("click", async () => {
       const folio = document.getElementById("enc-folio").value.trim();
       const telefono = document.getElementById("enc-tel").value.trim();
-      const atendidoPor = document.getElementById("enc-atendido").value.trim();
+      const atendidoPor = atendidoEncuestaActual || document.getElementById("enc-atendido").value.trim();
       const compro = document.getElementById("enc-compro").value;
 
       if (!folio && !telefono) return setMsg("enc-msg", "Ingresa el folio o teléfono de la visita.", "err");
-      if (!atendidoPor) return setMsg("enc-msg", "Selecciona en 'Atendido por' quién atendió al cliente.", "err");
+      if (!atendidoPor) return setMsg("enc-msg", "Verifica o modifica 'Atendido por' antes de guardar.", "err");
       if (!compro) return setMsg("enc-msg", "Selecciona si el cliente compró (Sí o No).", "err");
 
       const payload = { accion: "cerrar_visita", folio, telefono, atendidoPor, compro };
