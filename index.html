@@ -116,10 +116,11 @@
 
     <div id="tabs-recepcion" class="tabs" style="display:none;">
       <button type="button" class="tab-btn active" data-tab="tab-checkin">Check-in</button>
+      <button type="button" class="tab-btn" data-tab="tab-cita">Nueva cita</button>
       <button type="button" class="tab-btn" data-tab="tab-encuesta">Encuesta de salida</button>
     </div>
 
-    <!-- VISTA ASESORES: SOLO CITA -->
+    <!-- NUEVA CITA (DISPONIBLE EN ASESORES Y RECEPCIÓN) -->
     <section id="tab-cita" class="tab-panel">
       <div class="fila">
         <select id="cita-asesor"><option value="">Selecciona asesor</option></select>
@@ -221,10 +222,18 @@
     let citaPendiente = null;
     let catalogoAsesores = [];
 
+    function esDomingo(fechaStr) {
+      if (!fechaStr) return false;
+      const partes = fechaStr.split("-").map(Number);
+      if (partes.length !== 3) return false;
+      const fecha = new Date(partes[0], partes[1] - 1, partes[2]);
+      return fecha.getDay() === 0;
+    }
+
     function configurarVista() {
       if (vista === "recepcion") {
         document.getElementById("titulo-vista").textContent = "Recepción — Avenia Motors";
-        document.getElementById("sub-vista").textContent = "Check-in con confirmación de nombre y encuesta de salida.";
+        document.getElementById("sub-vista").textContent = "Check-in, registro de citas y encuesta de salida.";
         document.getElementById("tabs-recepcion").style.display = "flex";
         document.getElementById("tab-checkin").classList.add("active");
       } else {
@@ -251,10 +260,19 @@
     document.querySelectorAll("#tabs-recepcion .tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll("#tabs-recepcion .tab-btn").forEach(b => b.classList.remove("active"));
-        document.querySelectorAll("#tab-checkin, #tab-encuesta").forEach(p => p.classList.remove("active"));
+        document.querySelectorAll("#tab-checkin, #tab-cita, #tab-encuesta").forEach(p => p.classList.remove("active"));
         btn.classList.add("active");
         document.getElementById(btn.dataset.tab).classList.add("active");
       });
+    });
+
+    document.getElementById("cita-fecha").addEventListener("change", (e) => {
+      if (esDomingo(e.target.value)) {
+        e.target.value = "";
+        setMsg("cita-msg", "No se pueden agendar citas en domingo.", "err");
+      } else {
+        setMsg("cita-msg", "");
+      }
     });
 
     async function cargarCatalogo() {
@@ -313,6 +331,9 @@
       if (!payload.asesor || !payload.cliente || !payload.telefono) {
         return setMsg("cita-msg", "Completa asesor, cliente y teléfono.", "err");
       }
+      if (esDomingo(payload.fechaCita)) {
+        return setMsg("cita-msg", "No se pueden agendar citas en domingo.", "err");
+      }
       setMsg("cita-msg", "Registrando cita...");
       try {
         const data = await postJson(payload);
@@ -321,6 +342,8 @@
         setMsg("cita-msg", `Cita registrada con folio ${data.folio}.`, "ok");
         document.getElementById("cita-cliente").value = "";
         document.getElementById("cita-tel").value = "";
+        document.getElementById("cita-fecha").value = "";
+        document.getElementById("cita-hora").value = "";
         document.getElementById("cita-auto").value = "";
       } catch (err) {
         setMsg("cita-msg", err.message, "err");
