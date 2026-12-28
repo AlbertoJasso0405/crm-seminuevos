@@ -27,7 +27,7 @@
       padding: 20px;
     }
     .contenedor {
-      max-width: 820px;
+      max-width: 960px;
       margin: 0 auto;
       background: var(--card);
       border: 1px solid var(--border);
@@ -137,6 +137,28 @@
     }
     .detalle-item span { display: block; font-size: 0.78rem; color: var(--muted); }
     .detalle-item strong { font-size: 0.96rem; color: var(--navy); }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      background: #f4f7fb;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--navy);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .kpi.destacado { border-left-color: var(--orange); background: #fff7ed; }
+    .kpi span { display: block; font-size: 0.8rem; color: var(--muted); }
+    .kpi strong { font-size: 1.55rem; color: var(--navy); }
+    .seccion-dash { margin-top: 18px; }
+    .seccion-dash h3 { margin: 0 0 8px; font-size: 1.05rem; color: var(--navy); }
+    .tabla-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; background: #fff; }
+    th, td { padding: 9px 11px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { background: var(--navy); color: #fff; font-weight: 600; }
     .bloque-campo { margin-bottom: 12px; }
     .bloque-campo label { display: block; font-weight: 600; margin-bottom: 6px; color: var(--navy); }
     .linea-valor { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -155,6 +177,7 @@
       <button type="button" class="tab-btn" data-tab="tab-cita">Nueva cita</button>
       <button type="button" class="tab-btn" data-tab="tab-encuesta">Encuesta de salida</button>
       <button type="button" class="tab-btn" data-tab="tab-consulta">Consulta</button>
+      <button type="button" class="tab-btn" data-tab="tab-dashboard">Dashboard</button>
     </div>
 
     <!-- NUEVA CITA -->
@@ -296,7 +319,7 @@
       <div id="enc-msg" class="msg"></div>
     </section>
 
-    <!-- CONSULTA (SOLO RECEPCIÓN) -->
+    <!-- CONSULTA -->
     <section id="tab-consulta" class="tab-panel">
       <div class="fila">
         <input type="text" id="cons-folio" placeholder="Folio de cita (ej. S-2026-0001)" />
@@ -307,6 +330,62 @@
       <div id="cons-resultado" class="resumen" style="display:none;">
         <h3 style="margin:0 0 6px; color:var(--navy);">Detalle completo de la cita</h3>
         <div id="cons-grid" class="detalle-grid"></div>
+      </div>
+    </section>
+
+    <!-- DASHBOARD (SOLO RECEPCIÓN) -->
+    <section id="tab-dashboard" class="tab-panel">
+      <div class="fila">
+        <select id="dash-lider"><option value="">Todos los líderes</option></select>
+        <button type="button" class="accion" id="btn-refrescar-dash">Actualizar dashboard</button>
+      </div>
+      <div id="dash-msg" class="msg"></div>
+
+      <div class="kpis">
+        <div class="kpi"><span>Citas hoy (pendientes)</span><strong id="kpi-pendientes">0</strong></div>
+        <div class="kpi"><span>Visitas concretadas hoy</span><strong id="kpi-concretadas">0</strong></div>
+        <div class="kpi destacado"><span>Ventas de hoy</span><strong id="kpi-ventas">0</strong></div>
+        <div class="kpi"><span>Citas mañana</span><strong id="kpi-manana">0</strong></div>
+      </div>
+
+      <div class="seccion-dash">
+        <h3>Citas para hoy (se quitan al hacer check-in)</h3>
+        <div class="tabla-wrap">
+          <table>
+            <thead><tr><th>Folio</th><th>Hora</th><th>Cliente</th><th>Teléfono</th><th>Auto</th><th>Asesor</th><th>Líder</th></tr></thead>
+            <tbody id="tb-pendientes"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="seccion-dash">
+        <h3>Visitas concretadas hoy</h3>
+        <div class="tabla-wrap">
+          <table>
+            <thead><tr><th>Folio</th><th>Check-in</th><th>Cliente</th><th>Auto</th><th>Atendido por</th><th>Líder</th><th>Estatus</th></tr></thead>
+            <tbody id="tb-concretadas"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="seccion-dash">
+        <h3>Ventas de hoy</h3>
+        <div class="tabla-wrap">
+          <table>
+            <thead><tr><th>Folio cita</th><th>Folio venta</th><th>Cliente</th><th>Auto</th><th>Asesor</th><th>Líder</th></tr></thead>
+            <tbody id="tb-ventas"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="seccion-dash">
+        <h3>Citas mañana</h3>
+        <div class="tabla-wrap">
+          <table>
+            <thead><tr><th>Folio</th><th>Hora</th><th>Cliente</th><th>Teléfono</th><th>Auto</th><th>Asesor</th><th>Líder</th></tr></thead>
+            <tbody id="tb-manana"></tbody>
+          </table>
+        </div>
       </div>
     </section>
   </div>
@@ -331,7 +410,7 @@
     function configurarVista() {
       if (vista === "recepcion") {
         document.getElementById("titulo-vista").textContent = "AVENIA — Recepción";
-        document.getElementById("sub-vista").textContent = "Check-in, registro de citas, encuesta de salida y consulta.";
+        document.getElementById("sub-vista").textContent = "Check-in, registro de citas, encuesta de salida, consulta y dashboard.";
         document.getElementById("tabs-recepcion").style.display = "flex";
         document.getElementById("tab-checkin").classList.add("active");
       } else {
@@ -358,9 +437,11 @@
     document.querySelectorAll("#tabs-recepcion .tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll("#tabs-recepcion .tab-btn").forEach(b => b.classList.remove("active"));
-        document.querySelectorAll("#tab-checkin, #tab-cita, #tab-encuesta, #tab-consulta").forEach(p => p.classList.remove("active"));
+        document.querySelectorAll("#tab-checkin, #tab-cita, #tab-encuesta, #tab-consulta, #tab-dashboard")
+          .forEach(p => p.classList.remove("active"));
         btn.classList.add("active");
         document.getElementById(btn.dataset.tab).classList.add("active");
+        if (btn.dataset.tab === "tab-dashboard") cargarDashboard();
       });
     });
 
@@ -839,6 +920,78 @@
         setMsg("cons-msg", err.message, "err");
       }
     });
+
+    function pintarFilas(tbodyId, items, mapper) {
+      const tb = document.getElementById(tbodyId);
+      tb.innerHTML = "";
+      if (!items || !items.length) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 7;
+        td.textContent = "Sin registros para este filtro.";
+        td.style.color = "var(--muted)";
+        tr.appendChild(td);
+        tb.appendChild(tr);
+        return;
+      }
+      items.forEach(it => {
+        const tr = document.createElement("tr");
+        mapper(it).forEach(val => {
+          const td = document.createElement("td");
+          td.textContent = val || "—";
+          tr.appendChild(td);
+        });
+        tb.appendChild(tr);
+      });
+    }
+
+    async function cargarDashboard() {
+      const lider = document.getElementById("dash-lider").value;
+      setMsg("dash-msg", "Cargando dashboard...");
+      try {
+        const data = await postJson({ accion: "dashboard", lider });
+        if (data.status !== "ok") {
+          return setMsg("dash-msg", data.mensaje || "No se pudo cargar el dashboard.", "err");
+        }
+
+        const selLider = document.getElementById("dash-lider");
+        const previo = selLider.value;
+        selLider.innerHTML = '<option value="">Todos los líderes</option>';
+        (data.lideres || []).forEach(l => {
+          const opt = document.createElement("option");
+          opt.value = l;
+          opt.textContent = l;
+          selLider.appendChild(opt);
+        });
+        if (previo) selLider.value = previo;
+
+        const pendientes = data.citasHoyPendientes || [];
+        const concretadas = data.visitasConcretadasHoy || [];
+        const ventas = data.ventasHoy || [];
+        const manana = data.citasManana || [];
+
+        document.getElementById("kpi-pendientes").textContent = pendientes.length;
+        document.getElementById("kpi-concretadas").textContent = concretadas.length;
+        document.getElementById("kpi-ventas").textContent = ventas.length;
+        document.getElementById("kpi-manana").textContent = manana.length;
+
+        pintasPendientes(pendientes);
+        pintarFilas("tb-concretadas", concretadas, x => [x.folio, x.horaCheckin, x.cliente, x.auto, x.atendidoPor, x.lider, x.estatus]);
+        pintarFilas("tb-ventas", ventas, x => [x.folio, x.folioCompra, x.cliente, x.auto, x.asesor, x.lider]);
+        pintarFilas("tb-manana", manana, x => [x.folio, x.horaCita, x.cliente, x.telefono, x.auto, x.asesor, x.lider]);
+
+        setMsg("dash-msg", `Actualizado (${data.fechaHoy} | Mañana: ${data.fechaManana}).`, "ok");
+      } catch (err) {
+        setMsg("dash-msg", err.message, "err");
+      }
+    }
+
+    function pintasPendientes(items) {
+      pintarFilas("tb-pendientes", items, x => [x.folio, x.horaCita, x.cliente, x.telefono, x.auto, x.asesor, x.lider]);
+    }
+
+    document.getElementById("dash-lider").addEventListener("change", cargarDashboard);
+    document.getElementById("btn-refrescar-dash").addEventListener("click", cargarDashboard);
 
     configurarVista();
     cargarCatalogo();
